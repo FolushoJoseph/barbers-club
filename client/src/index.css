@@ -1,0 +1,288 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+/* Map Tailwind utilities to semantic tokens (Section 14) */
+@theme inline {
+  --color-page: var(--color-bg-page);
+  --color-surface: var(--color-bg-surface);
+  --color-surface-hover: var(--color-bg-surface-hover);
+  --color-elevated: var(--color-bg-elevated);
+  --color-scrim: var(--color-scrim);
+
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+
+  --color-primary: var(--color-text-primary);
+  --color-secondary: var(--color-text-secondary);
+  --color-muted: var(--color-text-muted);
+
+  --color-action-primary: var(--color-action-primary-bg);
+  --color-action-primary-hover: var(--color-action-primary-bg-hover);
+  --color-action-primary-text: var(--color-action-primary-text);
+  --color-accent-text: var(--color-accent-text);
+  --color-accent-subtle: var(--color-accent-subtle);
+  --color-focus-ring: var(--color-focus-ring);
+
+  --color-success-text: var(--color-success-text);
+  --color-success-bg: var(--color-success-bg);
+  --color-danger-text: var(--color-danger-text);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-info-text: var(--color-info-text);
+  --color-info-bg: var(--color-info-bg);
+  --color-warning-text: var(--color-warning-text);
+  --color-warning-bg: var(--color-warning-bg);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-line);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Typography Role Utilities (Section 6.3) */
+.bc-display {
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: var(--text-display-weight);
+  letter-spacing: var(--text-display-tracking);
+}
+.bc-title-lg {
+  font-size: var(--text-title-lg-size);
+  line-height: var(--text-title-lg-line);
+  font-weight: var(--text-title-lg-weight);
+  letter-spacing: var(--text-title-lg-tracking);
+}
+.bc-title-md {
+  font-size: var(--text-title-md-size);
+  line-height: var(--text-title-md-line);
+  font-weight: var(--text-title-md-weight);
+  letter-spacing: var(--text-title-md-tracking);
+}
+.bc-metric {
+  font-size: var(--text-metric-size);
+  line-height: var(--text-metric-line);
+  font-weight: var(--text-metric-weight);
+  letter-spacing: var(--text-metric-tracking);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+.bc-body {
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  font-weight: var(--text-body-weight);
+}
+.bc-body-sm {
+  font-size: var(--text-body-sm-size);
+  line-height: var(--text-body-sm-line);
+  font-weight: var(--text-body-sm-weight);
+}
+.bc-caption {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: var(--text-caption-weight);
+}
+
+/* Barber's Club Design System Utilities (bc- prefix) */
+.bc-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--elevation-rest);
+  transition: border-color var(--duration-fade) ease, background-color var(--duration-fade) ease;
+}
+
+.bc-card-elevated {
+  background-color: var(--dialog-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--dialog-radius);
+  box-shadow: var(--elevation-raised);
+}
+
+.bc-input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  color: var(--input-text);
+  transition: border-color var(--duration-fade) ease;
+}
+.bc-input:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.bc-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background-color: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  font-weight: 700;
+  font-size: var(--text-body-size);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--button-radius);
+  transition: background-color var(--duration-press) ease, transform var(--duration-press) ease;
+  user-select: none;
+}
+.bc-btn-primary:hover:not(:disabled) {
+  background-color: var(--button-primary-bg-hover);
+}
+.bc-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.bc-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background-color: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
+  border: 1px solid var(--button-secondary-border);
+  font-weight: 600;
+  font-size: var(--text-body-size);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--button-radius);
+  transition: background-color var(--duration-press) ease, border-color var(--duration-press) ease, transform var(--duration-press) ease;
+  user-select: none;
+}
+.bc-btn-secondary:hover:not(:disabled) {
+  background-color: var(--button-secondary-bg-hover);
+}
+.bc-btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Tabular figures for exact numeral and financial column alignment */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Tactile Press & Hover Micro-States */
+.stage-press {
+  transition: transform var(--duration-press) ease;
+}
+.stage-press:active {
+  transform: scale(0.98);
+}
+
+.stage-card {
+  transition: border-color var(--duration-fade) ease, background-color var(--duration-fade) ease;
+}
+.stage-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+/* Subtle pulse for live active indicator */
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.15);
+  }
+}
+.live-pulse {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-pulse,
+  .animate-slideUp,
+  .animate-fadeIn,
+  .animate-scaleUp {
+    animation: none;
+    transform: none;
+  }
+  .stage-press:active,
+  .bc-btn-primary:active:not(:disabled),
+  .bc-btn-secondary:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Receipt serrated edge effect */
+.receipt-perforation {
+  background-image: radial-gradient(circle at 10px -5px, transparent 12px, var(--color-bg-surface) 13px);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 9999px;
+}
+
+/* Transitions */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scaleUp {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.animate-slideUp {
+  animation: slideUp var(--duration-overlay) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-fadeIn {
+  animation: fadeIn var(--duration-fade) ease-out forwards;
+}
+.animate-scaleUp {
+  animation: scaleUp var(--duration-fade) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Safe Area Insets for Mobile iOS/Android */
+.safe-area-pb {
+  padding-bottom: env(safe-area-inset-bottom, 12px);
+}

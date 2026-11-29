@@ -1,0 +1,312 @@
+/* ============================================================================
+   Barber's Club Design System v3.0 — Canonical Token Source
+   Three-tier architecture (Section 6.1): Primitive -> Semantic -> Component
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   TIER 1: PRIMITIVE TOKENS (raw palette & scale values)
+   ---------------------------------------------------------------------------- */
+:root {
+  /* Slate Neutrals */
+  --primitive-white: #ffffff;
+  --primitive-black: #000000;
+  --primitive-slate-50: #f8fafc;
+  --primitive-slate-100: #f1f5f9;
+  --primitive-slate-200: #e2e8f0;
+  --primitive-slate-300: #cbd5e1;
+  --primitive-slate-400: #94a3b8;
+  --primitive-slate-500: #64748b;
+  --primitive-slate-600: #475569;
+  --primitive-slate-900: #0f172a;
+  --primitive-slate-950: #0b0f17;
+  --primitive-dark-canvas: #080c14;
+  --primitive-dark-surface: #0e1320;
+  --primitive-dark-surface-hover: #141b2d;
+  --primitive-dark-elevated: #131929;
+
+  /* Brass (Brand Accent) */
+  --primitive-brass-400: #fbbf24;
+  --primitive-brass-500: #f59e0b;
+  --primitive-brass-700: #b45309;
+  --primitive-brass-800: #92400e;
+
+  /* Semantic Status Palettes */
+  --primitive-emerald-400: #34d399;
+  --primitive-emerald-700: #047857;
+  --primitive-red-400: #f87171;
+  --primitive-red-700: #b91c1c;
+  --primitive-blue-300: #93c5fd;
+  --primitive-blue-400: #60a5fa;
+  --primitive-blue-700: #1d4ed8;
+  --primitive-yellow-400: #facc15;
+  --primitive-yellow-800: #854d0e;
+
+  /* Alpha / Translucent Primitives */
+  --primitive-border-light: rgba(15, 23, 42, 0.10);
+  --primitive-border-dark: rgba(255, 255, 255, 0.10);
+  --primitive-brass-subtle-light: rgba(180, 83, 9, 0.10);
+  --primitive-brass-subtle-dark: rgba(245, 158, 11, 0.15);
+  --primitive-success-bg-light: rgba(5, 150, 105, 0.10);
+  --primitive-success-bg-dark: rgba(16, 185, 129, 0.12);
+  --primitive-danger-bg-light: rgba(220, 38, 38, 0.10);
+  --primitive-danger-bg-dark: rgba(239, 68, 68, 0.12);
+  --primitive-info-bg-light: rgba(37, 99, 235, 0.10);
+  --primitive-info-bg-dark: rgba(59, 130, 246, 0.12);
+  --primitive-warning-bg-light: rgba(202, 138, 4, 0.12);
+  --primitive-warning-bg-dark: rgba(250, 204, 21, 0.12);
+  --primitive-scrim-light: rgba(15, 23, 42, 0.45);
+  --primitive-scrim-dark: rgba(8, 12, 20, 0.50);
+
+  /* Typography Families */
+  --primitive-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --primitive-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ----------------------------------------------------------------------------
+   TIER 2: SEMANTIC TOKENS — LIGHT MODE (Default & [data-theme="light"])
+   WCAG 2.2 AA Verified Contrast Ratios (Light Mode):
+   - text-primary (#0f172a) on bg-page (#f8fafc): 17.06:1 (PASS >= 4.5)
+   - text-primary (#0f172a) on bg-surface (#ffffff): 17.85:1 (PASS >= 4.5)
+   - text-secondary (#475569) on bg-surface (#ffffff): 7.58:1 (PASS >= 4.5)
+   - text-muted (#64748b) on bg-surface (#ffffff): 4.76:1 | on bg-page: 4.55:1 (PASS >= 4.5)
+   - action-primary-text (#ffffff) on action-primary-bg (#b45309): 5.02:1 (PASS >= 4.5)
+   - accent-text (#92400e) on bg-surface: 7.09:1 | on accent-subtle: 6.20:1 (PASS >= 4.5)
+   - success-text (#047857) on bg-surface: 5.48:1 | on success-bg: 4.88:1 (PASS >= 4.5)
+   - danger-text (#b91c1c) on bg-surface: 6.47:1 | on danger-bg: 5.54:1 (PASS >= 4.5)
+   - info-text (#1d4ed8) on bg-surface: 6.70:1 | on info-bg: 5.82:1 (PASS >= 4.5)
+   - warning-text (#854d0e, adjusted from #a16207) on bg-surface: 6.71:1 | on warning-bg: 5.98:1 (PASS >= 4.5)
+   - border-strong (#64748b, adjusted from #94a3b8) on bg-surface: 4.76:1 (PASS >= 3.0)
+   - focus-ring (#1d4ed8) on bg-surface: 6.70:1 (PASS >= 3.0)
+   ---------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  /* Surfaces & Canvas */
+  --color-bg-page: var(--primitive-slate-50);
+  --color-bg-surface: var(--primitive-white);
+  --color-bg-surface-hover: var(--primitive-slate-100);
+  --color-bg-elevated: var(--primitive-white);
+  --color-scrim: var(--primitive-scrim-light);
+
+  /* Borders */
+  --color-border-subtle: var(--primitive-border-light);
+  --color-border-strong: var(--primitive-slate-500);
+
+  /* Text */
+  --color-text-primary: var(--primitive-slate-900);
+  --color-text-secondary: var(--primitive-slate-600);
+  --color-text-muted: var(--primitive-slate-500);
+
+  /* Brand / Primary Action */
+  --color-action-primary-bg: var(--primitive-brass-700);
+  --color-action-primary-bg-hover: var(--primitive-brass-800);
+  --color-action-primary-text: var(--primitive-white);
+  --color-accent-text: var(--primitive-brass-800);
+  --color-accent-subtle: var(--primitive-brass-subtle-light);
+
+  /* Focus */
+  --color-focus-ring: var(--primitive-blue-700);
+
+  /* Status */
+  --color-success-text: var(--primitive-emerald-700);
+  --color-success-bg: var(--primitive-success-bg-light);
+  --color-danger-text: var(--primitive-red-700);
+  --color-danger-bg: var(--primitive-danger-bg-light);
+  --color-info-text: var(--primitive-blue-700);
+  --color-info-bg: var(--primitive-info-bg-light);
+  --color-warning-text: var(--primitive-yellow-800);
+  --color-warning-bg: var(--primitive-warning-bg-light);
+
+  /* Typography Scale (rem for user font scaling) */
+  --font-sans: var(--primitive-font-sans);
+  --font-mono: var(--primitive-font-mono);
+
+  --text-display-size: 1.75rem;      /* 28px */
+  --text-display-line: 2.125rem;     /* 34px */
+  --text-display-weight: 700;
+  --text-display-tracking: -0.02em;
+
+  --text-title-lg-size: 1.375rem;    /* 22px */
+  --text-title-lg-line: 1.75rem;     /* 28px */
+  --text-title-lg-weight: 700;
+  --text-title-lg-tracking: -0.015em;
+
+  --text-title-md-size: 1.0625rem;   /* 17px */
+  --text-title-md-line: 1.5rem;      /* 24px */
+  --text-title-md-weight: 600;
+  --text-title-md-tracking: -0.01em;
+
+  --text-metric-size: 1.5rem;        /* 24px */
+  --text-metric-line: 2rem;          /* 32px */
+  --text-metric-weight: 700;
+  --text-metric-tracking: -0.02em;
+
+  --text-body-size: 0.875rem;        /* 14px */
+  --text-body-line: 1.25rem;         /* 20px */
+  --text-body-weight: 400;
+
+  --text-body-sm-size: 0.8125rem;    /* 13px */
+  --text-body-sm-line: 1.125rem;     /* 18px */
+  --text-body-sm-weight: 400;
+
+  --text-caption-size: 0.75rem;      /* 12px (floor) */
+  --text-caption-line: 1rem;         /* 16px */
+  --text-caption-weight: 500;
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-7: 1.75rem;   /* 28px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-sheet: 16px;
+
+  /* Elevation */
+  --elevation-rest: none;
+  --elevation-raised: 0 1px 3px 0 rgba(15, 23, 42, 0.08);
+  --elevation-overlay: 0 12px 32px -4px rgba(15, 23, 42, 0.18);
+
+  /* Layers */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-nav: 30;
+  --z-overlay: 50;
+  --z-toast: 60;
+
+  /* Motion */
+  --duration-press: 120ms;
+  --duration-fade: 150ms;
+  --duration-overlay: 200ms;
+}
+
+/* ----------------------------------------------------------------------------
+   TIER 2: SEMANTIC TOKENS — DARK MODE ([data-theme="dark"] & system fallback)
+   WCAG 2.2 AA Verified Contrast Ratios (Dark Mode):
+   - text-primary (#f8fafc) on bg-page (#080c14): 18.71:1 | on bg-surface (#0e1320): 17.72:1 (PASS >= 4.5)
+   - text-secondary (#cbd5e1) on bg-surface (#0e1320): 12.49:1 (PASS >= 4.5)
+   - text-muted (#94a3b8) on bg-surface (#0e1320): 7.23:1 | on bg-page: 7.63:1 (PASS >= 4.5)
+   - action-primary-text (#0b0f17) on action-primary-bg (#f59e0b): 8.93:1 (PASS >= 4.5)
+   - accent-text (#fbbf24) on bg-surface: 11.11:1 | on accent-subtle: 8.66:1 (PASS >= 4.5)
+   - success-text (#34d399) on bg-surface: 9.64:1 | on success-bg: 8.12:1 (PASS >= 4.5)
+   - danger-text (#f87171) on bg-surface: 6.70:1 | on danger-bg: 6.03:1 (PASS >= 4.5)
+   - info-text (#60a5fa) on bg-surface: 7.29:1 | on info-bg: 6.38:1 (PASS >= 4.5)
+   - warning-text (#facc15) on bg-surface: 12.11:1 | on warning-bg: 9.55:1 (PASS >= 4.5)
+   - border-strong (#64748b) on bg-surface: 3.90:1 (PASS >= 3.0)
+   - focus-ring (#93c5fd) on bg-surface: 10.28:1 (PASS >= 3.0)
+   ---------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  --color-bg-page: var(--primitive-dark-canvas);
+  --color-bg-surface: var(--primitive-dark-surface);
+  --color-bg-surface-hover: var(--primitive-dark-surface-hover);
+  --color-bg-elevated: var(--primitive-dark-elevated);
+  --color-scrim: var(--primitive-scrim-dark);
+
+  --color-border-subtle: var(--primitive-border-dark);
+  --color-border-strong: var(--primitive-slate-500);
+
+  --color-text-primary: var(--primitive-slate-50);
+  --color-text-secondary: var(--primitive-slate-300);
+  --color-text-muted: var(--primitive-slate-400);
+
+  --color-action-primary-bg: var(--primitive-brass-500);
+  --color-action-primary-bg-hover: var(--primitive-brass-400);
+  --color-action-primary-text: var(--primitive-slate-950);
+  --color-accent-text: var(--primitive-brass-400);
+  --color-accent-subtle: var(--primitive-brass-subtle-dark);
+
+  --color-focus-ring: var(--primitive-blue-300);
+
+  --color-success-text: var(--primitive-emerald-400);
+  --color-success-bg: var(--primitive-success-bg-dark);
+  --color-danger-text: var(--primitive-red-400);
+  --color-danger-bg: var(--primitive-danger-bg-dark);
+  --color-info-text: var(--primitive-blue-400);
+  --color-info-bg: var(--primitive-info-bg-dark);
+  --color-warning-text: var(--primitive-yellow-400);
+  --color-warning-bg: var(--primitive-warning-bg-dark);
+
+  --elevation-raised: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --elevation-overlay: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg-page: var(--primitive-dark-canvas);
+    --color-bg-surface: var(--primitive-dark-surface);
+    --color-bg-surface-hover: var(--primitive-dark-surface-hover);
+    --color-bg-elevated: var(--primitive-dark-elevated);
+    --color-scrim: var(--primitive-scrim-dark);
+
+    --color-border-subtle: var(--primitive-border-dark);
+    --color-border-strong: var(--primitive-slate-500);
+
+    --color-text-primary: var(--primitive-slate-50);
+    --color-text-secondary: var(--primitive-slate-200);
+    --color-text-muted: var(--primitive-slate-400);
+
+    --color-action-primary-bg: var(--primitive-brass-500);
+    --color-action-primary-bg-hover: var(--primitive-brass-400);
+    --color-action-primary-text: var(--primitive-slate-950);
+    --color-accent-text: var(--primitive-brass-400);
+    --color-accent-subtle: var(--primitive-brass-subtle-dark);
+
+    --color-focus-ring: var(--primitive-blue-300);
+
+    --color-success-text: var(--primitive-emerald-400);
+    --color-success-bg: var(--primitive-success-bg-dark);
+    --color-danger-text: var(--primitive-red-400);
+    --color-danger-bg: var(--primitive-danger-bg-dark);
+    --color-info-text: var(--primitive-blue-400);
+    --color-info-bg: var(--primitive-info-bg-dark);
+    --color-warning-text: var(--primitive-yellow-400);
+    --color-warning-bg: var(--primitive-warning-bg-dark);
+
+    --elevation-raised: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+    --elevation-overlay: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   TIER 3: COMPONENT TOKENS (always reference semantic tokens downward)
+   ---------------------------------------------------------------------------- */
+:root {
+  --button-primary-bg: var(--color-action-primary-bg);
+  --button-primary-bg-hover: var(--color-action-primary-bg-hover);
+  --button-primary-text: var(--color-action-primary-text);
+  --button-secondary-bg: var(--color-bg-surface);
+  --button-secondary-bg-hover: var(--color-bg-surface-hover);
+  --button-secondary-text: var(--color-text-primary);
+  --button-secondary-border: var(--color-border-subtle);
+  --button-radius: var(--radius-md);
+
+  --input-bg: var(--color-bg-surface);
+  --input-border: var(--color-border-strong);
+  --input-text: var(--color-text-primary);
+  --input-placeholder: var(--color-text-muted);
+  --input-radius: var(--radius-md);
+
+  --card-bg: var(--color-bg-surface);
+  --card-border: var(--color-border-subtle);
+  --card-radius: var(--radius-lg);
+
+  --menu-bg: var(--color-bg-elevated);
+  --menu-shadow: var(--elevation-raised);
+
+  --dialog-bg: var(--color-bg-elevated);
+  --dialog-radius: var(--radius-lg);
+  --dialog-shadow: var(--elevation-overlay);
+
+  --sheet-bg: var(--color-bg-elevated);
+  --sheet-radius: var(--radius-sheet);
+
+  --chip-radius: var(--radius-sm);
+}

@@ -1,0 +1,6723 @@
+{
+  "users": [
+    {
+      "id": "usr-owner-01",
+      "name": "Emmanuel (Owner)",
+      "email": "owner@barbersclub.com",
+      "pin": "0000",
+      "role": "admin",
+      "status": "active",
+      "phone": "+234 803 123 4567",
+      "commissionType": "percentage",
+      "commissionRate": 0,
+      "createdAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "usr-barber-01",
+      "name": "Anthony",
+      "email": "anthony@barbersclub.com",
+      "pin": "1111",
+      "role": "barber",
+      "status": "active",
+      "phone": "+234 802 987 6543",
+      "commissionType": "percentage",
+      "commissionRate": 40,
+      "createdAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "usr-barber-02",
+      "name": "Samuel",
+      "email": "samuel@barbersclub.com",
+      "pin": "2222",
+      "role": "barber",
+      "status": "active",
+      "phone": "+234 805 234 5678",
+      "commissionType": "percentage",
+      "commissionRate": 40,
+      "createdAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "usr-barber-03",
+      "name": "Chidi",
+      "email": "chidi@barbersclub.com",
+      "pin": "3333",
+      "role": "barber",
+      "status": "active",
+      "phone": "+234 807 345 6789",
+      "commissionType": "percentage",
+      "commissionRate": 40,
+      "createdAt": "2026-10-05T08:00:00.000Z"
+    }
+  ],
+  "services": [
+    {
+      "id": "srv-01",
+      "name": "Regular Haircut",
+      "price": 1000,
+      "category": "cut",
+      "description": "Standard precision haircut and neck cleanup",
+      "status": "active",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "srv-02",
+      "name": "Kids Cut",
+      "price": 500,
+      "category": "cut",
+      "description": "Gentle haircut for children under 12",
+      "status": "active",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "srv-03",
+      "name": "Shaving / Carving",
+      "price": 500,
+      "category": "shave",
+      "description": "Beard trim, lineup, razor carve, and aftershave",
+      "status": "active",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "srv-04",
+      "name": "Black Dye",
+      "price": 500,
+      "category": "dye",
+      "description": "Natural black organic beard or hair color restoration",
+      "status": "active",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "srv-05",
+      "name": "Color Dye",
+      "price": 1000,
+      "category": "dye",
+      "description": "Custom fashion hair coloring and tinting",
+      "status": "active",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "srv-06",
+      "name": "Home Service",
+      "price": 3000,
+      "category": "vip",
+      "description": "Mobile on-location grooming service",
+      "status": "active",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "exp-01",
+      "title": "Electricity Token & Bill",
+      "category": "Utilities",
+      "amount": 20000,
+      "date": "2026-11-02",
+      "note": "Prepaid meter top-up for the month",
+      "createdBy": "Emmanuel (Owner)",
+      "createdAt": "2026-11-02T10:30:00.000Z"
+    },
+    {
+      "id": "exp-02",
+      "title": "Hair products, Creams & Sprays",
+      "category": "Supplies",
+      "amount": 15000,
+      "date": "2026-11-06",
+      "note": "Bulk purchase: aftershave, spirit, hair cream & powder",
+      "createdBy": "Emmanuel (Owner)",
+      "createdAt": "2026-11-06T14:15:00.000Z"
+    },
+    {
+      "id": "exp-03",
+      "title": "Shop maintenance & sanitization",
+      "category": "Maintenance",
+      "amount": 10000,
+      "date": "2026-11-12",
+      "note": "AC service, mirror cleaning supplies and sterilizer UV bulbs",
+      "createdBy": "Emmanuel (Owner)",
+      "createdAt": "2026-11-12T11:00:00.000Z"
+    },
+    {
+      "id": "exp-04",
+      "title": "Generator Petrol & Oil Service",
+      "category": "Fuel",
+      "amount": 18000,
+      "date": "2026-11-18",
+      "note": "Fuel for backup generator during power outage",
+      "createdBy": "Emmanuel (Owner)",
+      "createdAt": "2026-11-18T09:45:00.000Z"
+    },
+    {
+      "id": "exp-05",
+      "title": "October Electricity Bill",
+      "category": "Utilities",
+      "amount": 22000,
+      "date": "2026-10-03",
+      "note": "October power utility settlement",
+      "createdBy": "Emmanuel (Owner)",
+      "createdAt": "2026-10-03T11:00:00.000Z"
+    },
+    {
+      "id": "exp-06",
+      "title": "October Supplies Restock",
+      "category": "Supplies",
+      "amount": 17500,
+      "date": "2026-10-15",
+      "note": "October blade cartridges and neck strips",
+      "createdBy": "Emmanuel (Owner)",
+      "createdAt": "2026-10-15T15:00:00.000Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "BC-000201",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "09:15 AM",
+      "createdAt": "2026-11-22T09:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-22T09:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000201"
+    },
+    {
+      "id": "BC-000202",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "10:05 AM",
+      "createdAt": "2026-11-22T10:05:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-22T10:05:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000202"
+    },
+    {
+      "id": "BC-000203",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "10:45 AM",
+      "createdAt": "2026-11-22T10:45:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-22T10:45:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000203"
+    },
+    {
+      "id": "BC-000204",
+      "items": [
+        {
+          "serviceId": "srv-02",
+          "serviceName": "Kids Cut",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "11:30 AM",
+      "createdAt": "2026-11-22T11:30:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-22T11:30:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000204"
+    },
+    {
+      "id": "BC-000205",
+      "items": [
+        {
+          "serviceId": "srv-05",
+          "serviceName": "Color Dye",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "12:20 PM",
+      "createdAt": "2026-11-22T12:20:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-22T12:20:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000205"
+    },
+    {
+      "id": "BC-000206",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "01:10 PM",
+      "createdAt": "2026-11-22T13:10:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-22T13:10:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000206"
+    },
+    {
+      "id": "BC-000207",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "02:00 PM",
+      "createdAt": "2026-11-22T14:00:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-22T14:00:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000207"
+    },
+    {
+      "id": "BC-000208",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "03:15 PM",
+      "createdAt": "2026-11-22T15:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-22T15:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000208"
+    },
+    {
+      "id": "BC-000209",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "04:32 PM",
+      "createdAt": "2026-11-22T16:32:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-22T16:32:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000209"
+    },
+    {
+      "id": "BC-000210",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "09:30 AM",
+      "createdAt": "2026-11-21T09:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-21T09:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000210"
+    },
+    {
+      "id": "BC-000211",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-21T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-21T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000211"
+    },
+    {
+      "id": "BC-000212",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "11:00 AM",
+      "createdAt": "2026-11-21T11:00:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-21T11:00:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000212"
+    },
+    {
+      "id": "BC-000213",
+      "items": [
+        {
+          "serviceId": "srv-04",
+          "serviceName": "Black Dye",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-21T11:45:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-21T11:45:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000213"
+    },
+    {
+      "id": "BC-000214",
+      "items": [
+        {
+          "serviceId": "srv-02",
+          "serviceName": "Kids Cut",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "12:30 PM",
+      "createdAt": "2026-11-21T12:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-21T12:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000214"
+    },
+    {
+      "id": "BC-000215",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "02:00 PM",
+      "createdAt": "2026-11-21T14:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-21T14:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000215"
+    },
+    {
+      "id": "BC-000216",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "03:40 PM",
+      "createdAt": "2026-11-21T15:40:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-21T15:40:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000216"
+    },
+    {
+      "id": "BC-000217",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "04:15 PM",
+      "createdAt": "2026-11-21T16:15:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-21T16:15:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000217"
+    },
+    {
+      "id": "BC-000218",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-21",
+      "time": "05:30 PM",
+      "createdAt": "2026-11-21T17:30:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-21T17:30:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000218"
+    },
+    {
+      "id": "BC-000219",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "voided",
+      "date": "2026-11-21",
+      "time": "06:10 PM",
+      "createdAt": "2026-11-21T18:10:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-21T18:10:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": "Customer entered wrong payment mode, re-recorded as transfer",
+      "idempotencyKey": "seed-idemp-BC-000219"
+    },
+    {
+      "id": "BC-000220",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-16",
+      "time": "10:00 AM",
+      "createdAt": "2026-11-16T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-16T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000220"
+    },
+    {
+      "id": "BC-000221",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-16",
+      "time": "11:30 AM",
+      "createdAt": "2026-11-16T11:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-16T11:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000221"
+    },
+    {
+      "id": "BC-000222",
+      "items": [
+        {
+          "serviceId": "srv-02",
+          "serviceName": "Kids Cut",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-16",
+      "time": "01:00 PM",
+      "createdAt": "2026-11-16T13:00:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-16T13:00:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000222"
+    },
+    {
+      "id": "BC-000223",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-16",
+      "time": "02:45 PM",
+      "createdAt": "2026-11-16T14:45:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-16T14:45:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000223"
+    },
+    {
+      "id": "BC-000224",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-16",
+      "time": "04:15 PM",
+      "createdAt": "2026-11-16T16:15:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-16T16:15:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000224"
+    },
+    {
+      "id": "BC-000225",
+      "items": [
+        {
+          "serviceId": "srv-04",
+          "serviceName": "Black Dye",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-16",
+      "time": "05:40 PM",
+      "createdAt": "2026-11-16T17:40:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-16T17:40:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000225"
+    },
+    {
+      "id": "BC-000226",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-17",
+      "time": "10:00 AM",
+      "createdAt": "2026-11-17T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-17T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000226"
+    },
+    {
+      "id": "BC-000227",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-17",
+      "time": "11:30 AM",
+      "createdAt": "2026-11-17T11:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-17T11:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000227"
+    },
+    {
+      "id": "BC-000228",
+      "items": [
+        {
+          "serviceId": "srv-02",
+          "serviceName": "Kids Cut",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-17",
+      "time": "01:00 PM",
+      "createdAt": "2026-11-17T13:00:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-17T13:00:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000228"
+    },
+    {
+      "id": "BC-000229",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-17",
+      "time": "02:45 PM",
+      "createdAt": "2026-11-17T14:45:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-17T14:45:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000229"
+    },
+    {
+      "id": "BC-000230",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-17",
+      "time": "04:15 PM",
+      "createdAt": "2026-11-17T16:15:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-17T16:15:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000230"
+    },
+    {
+      "id": "BC-000231",
+      "items": [
+        {
+          "serviceId": "srv-04",
+          "serviceName": "Black Dye",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-17",
+      "time": "05:40 PM",
+      "createdAt": "2026-11-17T17:40:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-17T17:40:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000231"
+    },
+    {
+      "id": "BC-000232",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-18",
+      "time": "10:00 AM",
+      "createdAt": "2026-11-18T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-18T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000232"
+    },
+    {
+      "id": "BC-000233",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-18",
+      "time": "11:30 AM",
+      "createdAt": "2026-11-18T11:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-18T11:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000233"
+    },
+    {
+      "id": "BC-000234",
+      "items": [
+        {
+          "serviceId": "srv-02",
+          "serviceName": "Kids Cut",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-18",
+      "time": "01:00 PM",
+      "createdAt": "2026-11-18T13:00:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-18T13:00:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000234"
+    },
+    {
+      "id": "BC-000235",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-18",
+      "time": "02:45 PM",
+      "createdAt": "2026-11-18T14:45:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-18T14:45:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000235"
+    },
+    {
+      "id": "BC-000236",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-18",
+      "time": "04:15 PM",
+      "createdAt": "2026-11-18T16:15:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-18T16:15:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000236"
+    },
+    {
+      "id": "BC-000237",
+      "items": [
+        {
+          "serviceId": "srv-04",
+          "serviceName": "Black Dye",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-18",
+      "time": "05:40 PM",
+      "createdAt": "2026-11-18T17:40:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-18T17:40:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000237"
+    },
+    {
+      "id": "BC-000238",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-19",
+      "time": "10:00 AM",
+      "createdAt": "2026-11-19T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-19T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000238"
+    },
+    {
+      "id": "BC-000239",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-19",
+      "time": "11:30 AM",
+      "createdAt": "2026-11-19T11:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-19T11:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000239"
+    },
+    {
+      "id": "BC-000240",
+      "items": [
+        {
+          "serviceId": "srv-02",
+          "serviceName": "Kids Cut",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-19",
+      "time": "01:00 PM",
+      "createdAt": "2026-11-19T13:00:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-19T13:00:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000240"
+    },
+    {
+      "id": "BC-000241",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-19",
+      "time": "02:45 PM",
+      "createdAt": "2026-11-19T14:45:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-19T14:45:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000241"
+    },
+    {
+      "id": "BC-000242",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-19",
+      "time": "04:15 PM",
+      "createdAt": "2026-11-19T16:15:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-19T16:15:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000242"
+    },
+    {
+      "id": "BC-000243",
+      "items": [
+        {
+          "serviceId": "srv-04",
+          "serviceName": "Black Dye",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-19",
+      "time": "05:40 PM",
+      "createdAt": "2026-11-19T17:40:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-19T17:40:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000243"
+    },
+    {
+      "id": "BC-000244",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-20",
+      "time": "10:00 AM",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-20T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000244"
+    },
+    {
+      "id": "BC-000245",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-20",
+      "time": "11:30 AM",
+      "createdAt": "2026-11-20T11:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-20T11:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000245"
+    },
+    {
+      "id": "BC-000246",
+      "items": [
+        {
+          "serviceId": "srv-02",
+          "serviceName": "Kids Cut",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-20",
+      "time": "01:00 PM",
+      "createdAt": "2026-11-20T13:00:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-20T13:00:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000246"
+    },
+    {
+      "id": "BC-000247",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-20",
+      "time": "02:45 PM",
+      "createdAt": "2026-11-20T14:45:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-20T14:45:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000247"
+    },
+    {
+      "id": "BC-000248",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-20",
+      "time": "04:15 PM",
+      "createdAt": "2026-11-20T16:15:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-20T16:15:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000248"
+    },
+    {
+      "id": "BC-000249",
+      "items": [
+        {
+          "serviceId": "srv-04",
+          "serviceName": "Black Dye",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-20",
+      "time": "05:40 PM",
+      "createdAt": "2026-11-20T17:40:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-20T17:40:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000249"
+    },
+    {
+      "id": "BC-000250",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-01",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-01T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-01T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000250"
+    },
+    {
+      "id": "BC-000251",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-01",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-01T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-01T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000251"
+    },
+    {
+      "id": "BC-000252",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-02",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-02T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-02T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000252"
+    },
+    {
+      "id": "BC-000253",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-02",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-02T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-02T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000253"
+    },
+    {
+      "id": "BC-000254",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-02",
+      "time": "02:30 PM",
+      "createdAt": "2026-11-02T14:30:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-02T14:30:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000254"
+    },
+    {
+      "id": "BC-000255",
+      "items": [
+        {
+          "serviceId": "srv-05",
+          "serviceName": "Color Dye",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-02",
+      "time": "04:00 PM",
+      "createdAt": "2026-11-02T16:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-02T16:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000255"
+    },
+    {
+      "id": "BC-000256",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-03",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-03T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-03T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000256"
+    },
+    {
+      "id": "BC-000257",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-03",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-03T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-03T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000257"
+    },
+    {
+      "id": "BC-000258",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-04",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-04T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-04T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000258"
+    },
+    {
+      "id": "BC-000259",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-04",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-04T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-04T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000259"
+    },
+    {
+      "id": "BC-000260",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-04",
+      "time": "02:30 PM",
+      "createdAt": "2026-11-04T14:30:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-04T14:30:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000260"
+    },
+    {
+      "id": "BC-000261",
+      "items": [
+        {
+          "serviceId": "srv-05",
+          "serviceName": "Color Dye",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-04",
+      "time": "04:00 PM",
+      "createdAt": "2026-11-04T16:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-04T16:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000261"
+    },
+    {
+      "id": "BC-000262",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-04",
+      "time": "05:30 PM",
+      "createdAt": "2026-11-04T17:30:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-04T17:30:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000262"
+    },
+    {
+      "id": "BC-000263",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-05",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-05T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-05T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000263"
+    },
+    {
+      "id": "BC-000264",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-05",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-05T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-05T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000264"
+    },
+    {
+      "id": "BC-000265",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-06",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-06T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-06T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000265"
+    },
+    {
+      "id": "BC-000266",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-06",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-06T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-06T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000266"
+    },
+    {
+      "id": "BC-000267",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-06",
+      "time": "02:30 PM",
+      "createdAt": "2026-11-06T14:30:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-06T14:30:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000267"
+    },
+    {
+      "id": "BC-000268",
+      "items": [
+        {
+          "serviceId": "srv-05",
+          "serviceName": "Color Dye",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-06",
+      "time": "04:00 PM",
+      "createdAt": "2026-11-06T16:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-06T16:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000268"
+    },
+    {
+      "id": "BC-000269",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-07",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-07T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-07T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000269"
+    },
+    {
+      "id": "BC-000270",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-07",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-07T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-07T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000270"
+    },
+    {
+      "id": "BC-000271",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-08",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-08T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-08T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000271"
+    },
+    {
+      "id": "BC-000272",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-08",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-08T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-08T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000272"
+    },
+    {
+      "id": "BC-000273",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-08",
+      "time": "02:30 PM",
+      "createdAt": "2026-11-08T14:30:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-08T14:30:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000273"
+    },
+    {
+      "id": "BC-000274",
+      "items": [
+        {
+          "serviceId": "srv-05",
+          "serviceName": "Color Dye",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-08",
+      "time": "04:00 PM",
+      "createdAt": "2026-11-08T16:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-08T16:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000274"
+    },
+    {
+      "id": "BC-000275",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-08",
+      "time": "05:30 PM",
+      "createdAt": "2026-11-08T17:30:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-08T17:30:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000275"
+    },
+    {
+      "id": "BC-000276",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-09",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-09T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-09T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000276"
+    },
+    {
+      "id": "BC-000277",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-09",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-09T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-09T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000277"
+    },
+    {
+      "id": "BC-000278",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-10",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-10T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-10T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000278"
+    },
+    {
+      "id": "BC-000279",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-10",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-10T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-10T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000279"
+    },
+    {
+      "id": "BC-000280",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-10",
+      "time": "02:30 PM",
+      "createdAt": "2026-11-10T14:30:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-10T14:30:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000280"
+    },
+    {
+      "id": "BC-000281",
+      "items": [
+        {
+          "serviceId": "srv-05",
+          "serviceName": "Color Dye",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-10",
+      "time": "04:00 PM",
+      "createdAt": "2026-11-10T16:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-10T16:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000281"
+    },
+    {
+      "id": "BC-000282",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-11",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-11T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-11T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000282"
+    },
+    {
+      "id": "BC-000283",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-11",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-11T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-11T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000283"
+    },
+    {
+      "id": "BC-000284",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-12",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-12T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-12T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000284"
+    },
+    {
+      "id": "BC-000285",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-12",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-12T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-12T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000285"
+    },
+    {
+      "id": "BC-000286",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-12",
+      "time": "02:30 PM",
+      "createdAt": "2026-11-12T14:30:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-12T14:30:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000286"
+    },
+    {
+      "id": "BC-000287",
+      "items": [
+        {
+          "serviceId": "srv-05",
+          "serviceName": "Color Dye",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-12",
+      "time": "04:00 PM",
+      "createdAt": "2026-11-12T16:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-12T16:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000287"
+    },
+    {
+      "id": "BC-000288",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-12",
+      "time": "05:30 PM",
+      "createdAt": "2026-11-12T17:30:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-12T17:30:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000288"
+    },
+    {
+      "id": "BC-000289",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-13",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-13T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-13T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000289"
+    },
+    {
+      "id": "BC-000290",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-13",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-13T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-13T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000290"
+    },
+    {
+      "id": "BC-000291",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-14",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-14T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-14T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000291"
+    },
+    {
+      "id": "BC-000292",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-14",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-14T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-14T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000292"
+    },
+    {
+      "id": "BC-000293",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-14",
+      "time": "02:30 PM",
+      "createdAt": "2026-11-14T14:30:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-14T14:30:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000293"
+    },
+    {
+      "id": "BC-000294",
+      "items": [
+        {
+          "serviceId": "srv-05",
+          "serviceName": "Color Dye",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-14",
+      "time": "04:00 PM",
+      "createdAt": "2026-11-14T16:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-14T16:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000294"
+    },
+    {
+      "id": "BC-000295",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-15",
+      "time": "10:15 AM",
+      "createdAt": "2026-11-15T10:15:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-15T10:15:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000295"
+    },
+    {
+      "id": "BC-000296",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-15",
+      "time": "11:45 AM",
+      "createdAt": "2026-11-15T11:45:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-11-15T11:45:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000296"
+    },
+    {
+      "id": "BC-000297",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-01",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-01T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-01T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000297"
+    },
+    {
+      "id": "BC-000298",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-01",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-01T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-01T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000298"
+    },
+    {
+      "id": "BC-000299",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-01",
+      "time": "03:45 PM",
+      "createdAt": "2026-10-01T15:45:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-10-01T15:45:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000299"
+    },
+    {
+      "id": "BC-000300",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-01",
+      "time": "05:00 PM",
+      "createdAt": "2026-10-01T17:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-01T17:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000300"
+    },
+    {
+      "id": "BC-000301",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-03",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-03T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-03T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000301"
+    },
+    {
+      "id": "BC-000302",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-03",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-03T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-03T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000302"
+    },
+    {
+      "id": "BC-000303",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-05",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-05T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-05T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000303"
+    },
+    {
+      "id": "BC-000304",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-05",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-05T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-05T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000304"
+    },
+    {
+      "id": "BC-000305",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-05",
+      "time": "03:45 PM",
+      "createdAt": "2026-10-05T15:45:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-10-05T15:45:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000305"
+    },
+    {
+      "id": "BC-000306",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-07",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-07T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-07T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000306"
+    },
+    {
+      "id": "BC-000307",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-07",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-07T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-07T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000307"
+    },
+    {
+      "id": "BC-000308",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-07",
+      "time": "05:00 PM",
+      "createdAt": "2026-10-07T17:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-07T17:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000308"
+    },
+    {
+      "id": "BC-000309",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-09",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-09T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-09T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000309"
+    },
+    {
+      "id": "BC-000310",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-09",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-09T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-09T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000310"
+    },
+    {
+      "id": "BC-000311",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-09",
+      "time": "03:45 PM",
+      "createdAt": "2026-10-09T15:45:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-10-09T15:45:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000311"
+    },
+    {
+      "id": "BC-000312",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-11",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-11T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-11T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000312"
+    },
+    {
+      "id": "BC-000313",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-11",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-11T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-11T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000313"
+    },
+    {
+      "id": "BC-000314",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-13",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-13T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-13T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000314"
+    },
+    {
+      "id": "BC-000315",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-13",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-13T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-13T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000315"
+    },
+    {
+      "id": "BC-000316",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-13",
+      "time": "03:45 PM",
+      "createdAt": "2026-10-13T15:45:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-10-13T15:45:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000316"
+    },
+    {
+      "id": "BC-000317",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-13",
+      "time": "05:00 PM",
+      "createdAt": "2026-10-13T17:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-13T17:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000317"
+    },
+    {
+      "id": "BC-000318",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-15",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-15T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-15T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000318"
+    },
+    {
+      "id": "BC-000319",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-15",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-15T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-15T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000319"
+    },
+    {
+      "id": "BC-000320",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-17",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-17T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-17T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000320"
+    },
+    {
+      "id": "BC-000321",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-17",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-17T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-17T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000321"
+    },
+    {
+      "id": "BC-000322",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-17",
+      "time": "03:45 PM",
+      "createdAt": "2026-10-17T15:45:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-10-17T15:45:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000322"
+    },
+    {
+      "id": "BC-000323",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-19",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-19T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-19T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000323"
+    },
+    {
+      "id": "BC-000324",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-19",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-19T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-19T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000324"
+    },
+    {
+      "id": "BC-000325",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-19",
+      "time": "05:00 PM",
+      "createdAt": "2026-10-19T17:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-19T17:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000325"
+    },
+    {
+      "id": "BC-000326",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-21",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-21T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-21T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000326"
+    },
+    {
+      "id": "BC-000327",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-21",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-21T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-21T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000327"
+    },
+    {
+      "id": "BC-000328",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-21",
+      "time": "03:45 PM",
+      "createdAt": "2026-10-21T15:45:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-10-21T15:45:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000328"
+    },
+    {
+      "id": "BC-000329",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-23",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-23T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-23T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000329"
+    },
+    {
+      "id": "BC-000330",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-23",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-23T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-23T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000330"
+    },
+    {
+      "id": "BC-000331",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-25",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-25T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-25T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000331"
+    },
+    {
+      "id": "BC-000332",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-25",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-25T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-25T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000332"
+    },
+    {
+      "id": "BC-000333",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-25",
+      "time": "03:45 PM",
+      "createdAt": "2026-10-25T15:45:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-10-25T15:45:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000333"
+    },
+    {
+      "id": "BC-000334",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-25",
+      "time": "05:00 PM",
+      "createdAt": "2026-10-25T17:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-25T17:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000334"
+    },
+    {
+      "id": "BC-000335",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-27",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-27T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-27T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000335"
+    },
+    {
+      "id": "BC-000336",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-27",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-27T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-27T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000336"
+    },
+    {
+      "id": "BC-000337",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-29",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-29T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-29T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000337"
+    },
+    {
+      "id": "BC-000338",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-29",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-29T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-29T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000338"
+    },
+    {
+      "id": "BC-000339",
+      "items": [
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-29",
+      "time": "03:45 PM",
+      "createdAt": "2026-10-29T15:45:00.000Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-10-29T15:45:00.000Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000339"
+    },
+    {
+      "id": "BC-000340",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-10-31",
+      "time": "10:00 AM",
+      "createdAt": "2026-10-31T10:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-31T10:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000340"
+    },
+    {
+      "id": "BC-000341",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-barber-02",
+      "employeeName": "Samuel",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-31",
+      "time": "01:30 PM",
+      "createdAt": "2026-10-31T13:30:00.000Z",
+      "createdBy": "Samuel",
+      "createdById": "usr-barber-02",
+      "lastModifiedAt": "2026-10-31T13:30:00.000Z",
+      "lastModifiedBy": "Samuel",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000341"
+    },
+    {
+      "id": "BC-000342",
+      "items": [
+        {
+          "serviceId": "srv-06",
+          "serviceName": "Home Service",
+          "unitPrice": 3000,
+          "quantity": 1,
+          "total": 3000
+        }
+      ],
+      "totalAmount": 3000,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-10-31",
+      "time": "05:00 PM",
+      "createdAt": "2026-10-31T17:00:00.000Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-10-31T17:00:00.000Z",
+      "lastModifiedBy": "Anthony",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "seed-idemp-BC-000342"
+    },
+    {
+      "id": "BC-000343",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        },
+        {
+          "serviceId": "srv-03",
+          "serviceName": "Shaving / Carving",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 1500,
+      "employeeId": "usr-barber-01",
+      "employeeName": "Anthony",
+      "paymentMethod": "transfer",
+      "status": "voided",
+      "date": "2026-11-22",
+      "time": "3:40 AM",
+      "createdAt": "2026-11-22T02:40:38.702Z",
+      "createdBy": "Anthony",
+      "createdById": "usr-barber-01",
+      "lastModifiedAt": "2026-11-22T02:40:38.819Z",
+      "lastModifiedBy": "Emmanuel (Owner)",
+      "overrideReason": null,
+      "voidReason": "Customer card declined / transaction cancelled",
+      "idempotencyKey": "test-idemp-1795315238698",
+      "voidedAt": "2026-11-22T02:40:38.819Z",
+      "voidedBy": "Emmanuel (Owner)"
+    },
+    {
+      "id": "BC-000344",
+      "items": [
+        {
+          "serviceId": "srv-02",
+          "serviceName": "Kids Cut",
+          "unitPrice": 500,
+          "quantity": 1,
+          "total": 500
+        }
+      ],
+      "totalAmount": 500,
+      "employeeId": "usr-barber-03",
+      "employeeName": "Chidi",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "3:56 AM",
+      "createdAt": "2026-11-22T02:56:34.015Z",
+      "createdBy": "Chidi",
+      "createdById": "usr-barber-03",
+      "lastModifiedAt": "2026-11-22T02:56:34.015Z",
+      "lastModifiedBy": "Chidi",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "sale-1795316194008-p5xd7gg"
+    },
+    {
+      "id": "BC-000345",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 4,
+          "total": 4000
+        }
+      ],
+      "totalAmount": 4000,
+      "employeeId": "usr-owner-01",
+      "employeeName": "Emmanuel (Owner)",
+      "paymentMethod": "transfer",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "4:44 AM",
+      "createdAt": "2026-11-22T03:44:55.085Z",
+      "createdBy": "Emmanuel (Owner)",
+      "createdById": "usr-owner-01",
+      "lastModifiedAt": "2026-11-22T03:44:55.085Z",
+      "lastModifiedBy": "Emmanuel (Owner)",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "sale-1795319095047-pejnk9c"
+    },
+    {
+      "id": "BC-000346",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-owner-01",
+      "employeeName": "Emmanuel (Owner)",
+      "paymentMethod": "cash",
+      "status": "completed",
+      "date": "2026-11-22",
+      "time": "6:04 AM",
+      "createdAt": "2026-11-22T05:04:08.465Z",
+      "createdBy": "Emmanuel (Owner)",
+      "createdById": "usr-owner-01",
+      "lastModifiedAt": "2026-11-22T05:04:08.465Z",
+      "lastModifiedBy": "Emmanuel (Owner)",
+      "overrideReason": null,
+      "voidReason": null,
+      "idempotencyKey": "sale-1795323848434-w50wfnf"
+    },
+    {
+      "id": "BC-000347",
+      "items": [
+        {
+          "serviceId": "srv-01",
+          "serviceName": "Regular Haircut",
+          "unitPrice": 1000,
+          "quantity": 1,
+          "total": 1000
+        }
+      ],
+      "totalAmount": 1000,
+      "employeeId": "usr-owner-01",
+      "employeeName": "Emmanuel (Owner)",
+      "paymentMethod": "cash",
+      "status": "voided",
+      "date": "2026-11-29",
+      "time": "4:20 AM",
+      "createdAt": "2026-11-29T03:20:17.386Z",
+      "createdBy": "Emmanuel (Owner)",
+      "createdById": "usr-owner-01",
+      "lastModifiedAt": "2026-11-29T03:20:17.435Z",
+      "lastModifiedBy": "Emmanuel (Owner)",
+      "overrideReason": null,
+      "voidReason": "Undone from POS",
+      "idempotencyKey": "sale-1795922417370-q8j80kj",
+      "voidedAt": "2026-11-29T03:20:17.435Z",
+      "voidedBy": "Emmanuel (Owner)"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "aud-BC-000201-01",
+      "transactionId": "BC-000201",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T09:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000202-01",
+      "transactionId": "BC-000202",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T10:05:00.000Z"
+    },
+    {
+      "id": "aud-BC-000203-01",
+      "transactionId": "BC-000203",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T10:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000204-01",
+      "transactionId": "BC-000204",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T11:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000205-01",
+      "transactionId": "BC-000205",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T12:20:00.000Z"
+    },
+    {
+      "id": "aud-BC-000206-01",
+      "transactionId": "BC-000206",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T13:10:00.000Z"
+    },
+    {
+      "id": "aud-BC-000207-01",
+      "transactionId": "BC-000207",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T14:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000208-01",
+      "transactionId": "BC-000208",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T15:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000209-01",
+      "transactionId": "BC-000209",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-22T16:32:00.000Z"
+    },
+    {
+      "id": "aud-BC-000210-01",
+      "transactionId": "BC-000210",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T09:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000211-01",
+      "transactionId": "BC-000211",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000212-01",
+      "transactionId": "BC-000212",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T11:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000213-01",
+      "transactionId": "BC-000213",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000214-01",
+      "transactionId": "BC-000214",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T12:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000215-01",
+      "transactionId": "BC-000215",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T14:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000216-01",
+      "transactionId": "BC-000216",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T15:40:00.000Z"
+    },
+    {
+      "id": "aud-BC-000217-01",
+      "transactionId": "BC-000217",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T16:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000218-01",
+      "transactionId": "BC-000218",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T17:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000219-01",
+      "transactionId": "BC-000219",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "voided",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-21T18:10:00.000Z"
+    },
+    {
+      "id": "aud-BC-000219-02",
+      "transactionId": "BC-000219",
+      "action": "void",
+      "previousValue": {
+        "status": "completed"
+      },
+      "newValue": {
+        "status": "voided"
+      },
+      "changedBy": "Emmanuel (Owner)",
+      "changedById": "usr-owner-01",
+      "reason": "Customer entered wrong payment mode, re-recorded as transfer",
+      "timestamp": "2026-11-21T18:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000220-01",
+      "transactionId": "BC-000220",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-16T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000221-01",
+      "transactionId": "BC-000221",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-16T11:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000222-01",
+      "transactionId": "BC-000222",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-16T13:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000223-01",
+      "transactionId": "BC-000223",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-16T14:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000224-01",
+      "transactionId": "BC-000224",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-16T16:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000225-01",
+      "transactionId": "BC-000225",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-16T17:40:00.000Z"
+    },
+    {
+      "id": "aud-BC-000226-01",
+      "transactionId": "BC-000226",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-17T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000227-01",
+      "transactionId": "BC-000227",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-17T11:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000228-01",
+      "transactionId": "BC-000228",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-17T13:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000229-01",
+      "transactionId": "BC-000229",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-17T14:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000230-01",
+      "transactionId": "BC-000230",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-17T16:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000231-01",
+      "transactionId": "BC-000231",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-17T17:40:00.000Z"
+    },
+    {
+      "id": "aud-BC-000232-01",
+      "transactionId": "BC-000232",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-18T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000233-01",
+      "transactionId": "BC-000233",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-18T11:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000234-01",
+      "transactionId": "BC-000234",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-18T13:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000235-01",
+      "transactionId": "BC-000235",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-18T14:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000236-01",
+      "transactionId": "BC-000236",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-18T16:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000237-01",
+      "transactionId": "BC-000237",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-18T17:40:00.000Z"
+    },
+    {
+      "id": "aud-BC-000238-01",
+      "transactionId": "BC-000238",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-19T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000239-01",
+      "transactionId": "BC-000239",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-19T11:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000240-01",
+      "transactionId": "BC-000240",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-19T13:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000241-01",
+      "transactionId": "BC-000241",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-19T14:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000242-01",
+      "transactionId": "BC-000242",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-19T16:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000243-01",
+      "transactionId": "BC-000243",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-19T17:40:00.000Z"
+    },
+    {
+      "id": "aud-BC-000244-01",
+      "transactionId": "BC-000244",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000245-01",
+      "transactionId": "BC-000245",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-20T11:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000246-01",
+      "transactionId": "BC-000246",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-20T13:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000247-01",
+      "transactionId": "BC-000247",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-20T14:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000248-01",
+      "transactionId": "BC-000248",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-20T16:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000249-01",
+      "transactionId": "BC-000249",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-20T17:40:00.000Z"
+    },
+    {
+      "id": "aud-BC-000250-01",
+      "transactionId": "BC-000250",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-01T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000251-01",
+      "transactionId": "BC-000251",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-01T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000252-01",
+      "transactionId": "BC-000252",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-02T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000253-01",
+      "transactionId": "BC-000253",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-02T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000254-01",
+      "transactionId": "BC-000254",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-02T14:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000255-01",
+      "transactionId": "BC-000255",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-02T16:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000256-01",
+      "transactionId": "BC-000256",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-03T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000257-01",
+      "transactionId": "BC-000257",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-03T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000258-01",
+      "transactionId": "BC-000258",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-04T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000259-01",
+      "transactionId": "BC-000259",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-04T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000260-01",
+      "transactionId": "BC-000260",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-04T14:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000261-01",
+      "transactionId": "BC-000261",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-04T16:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000262-01",
+      "transactionId": "BC-000262",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-04T17:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000263-01",
+      "transactionId": "BC-000263",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-05T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000264-01",
+      "transactionId": "BC-000264",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-05T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000265-01",
+      "transactionId": "BC-000265",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-06T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000266-01",
+      "transactionId": "BC-000266",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-06T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000267-01",
+      "transactionId": "BC-000267",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-06T14:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000268-01",
+      "transactionId": "BC-000268",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-06T16:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000269-01",
+      "transactionId": "BC-000269",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-07T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000270-01",
+      "transactionId": "BC-000270",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-07T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000271-01",
+      "transactionId": "BC-000271",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-08T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000272-01",
+      "transactionId": "BC-000272",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-08T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000273-01",
+      "transactionId": "BC-000273",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-08T14:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000274-01",
+      "transactionId": "BC-000274",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-08T16:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000275-01",
+      "transactionId": "BC-000275",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-08T17:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000276-01",
+      "transactionId": "BC-000276",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-09T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000277-01",
+      "transactionId": "BC-000277",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-09T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000278-01",
+      "transactionId": "BC-000278",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-10T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000279-01",
+      "transactionId": "BC-000279",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-10T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000280-01",
+      "transactionId": "BC-000280",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-10T14:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000281-01",
+      "transactionId": "BC-000281",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-10T16:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000282-01",
+      "transactionId": "BC-000282",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-11T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000283-01",
+      "transactionId": "BC-000283",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-11T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000284-01",
+      "transactionId": "BC-000284",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-12T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000285-01",
+      "transactionId": "BC-000285",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-12T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000286-01",
+      "transactionId": "BC-000286",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-12T14:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000287-01",
+      "transactionId": "BC-000287",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-12T16:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000288-01",
+      "transactionId": "BC-000288",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-12T17:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000289-01",
+      "transactionId": "BC-000289",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-13T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000290-01",
+      "transactionId": "BC-000290",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-13T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000291-01",
+      "transactionId": "BC-000291",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-14T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000292-01",
+      "transactionId": "BC-000292",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-14T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000293-01",
+      "transactionId": "BC-000293",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-14T14:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000294-01",
+      "transactionId": "BC-000294",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-14T16:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000295-01",
+      "transactionId": "BC-000295",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-15T10:15:00.000Z"
+    },
+    {
+      "id": "aud-BC-000296-01",
+      "transactionId": "BC-000296",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-11-15T11:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000297-01",
+      "transactionId": "BC-000297",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000298-01",
+      "transactionId": "BC-000298",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-01T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000299-01",
+      "transactionId": "BC-000299",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-01T15:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000300-01",
+      "transactionId": "BC-000300",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-01T17:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000301-01",
+      "transactionId": "BC-000301",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-03T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000302-01",
+      "transactionId": "BC-000302",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-03T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000303-01",
+      "transactionId": "BC-000303",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-05T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000304-01",
+      "transactionId": "BC-000304",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-05T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000305-01",
+      "transactionId": "BC-000305",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-05T15:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000306-01",
+      "transactionId": "BC-000306",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-07T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000307-01",
+      "transactionId": "BC-000307",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-07T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000308-01",
+      "transactionId": "BC-000308",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-07T17:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000309-01",
+      "transactionId": "BC-000309",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-09T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000310-01",
+      "transactionId": "BC-000310",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-09T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000311-01",
+      "transactionId": "BC-000311",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-09T15:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000312-01",
+      "transactionId": "BC-000312",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-11T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000313-01",
+      "transactionId": "BC-000313",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-11T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000314-01",
+      "transactionId": "BC-000314",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-13T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000315-01",
+      "transactionId": "BC-000315",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-13T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000316-01",
+      "transactionId": "BC-000316",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-13T15:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000317-01",
+      "transactionId": "BC-000317",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-13T17:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000318-01",
+      "transactionId": "BC-000318",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-15T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000319-01",
+      "transactionId": "BC-000319",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-15T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000320-01",
+      "transactionId": "BC-000320",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-17T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000321-01",
+      "transactionId": "BC-000321",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-17T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000322-01",
+      "transactionId": "BC-000322",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-17T15:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000323-01",
+      "transactionId": "BC-000323",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-19T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000324-01",
+      "transactionId": "BC-000324",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-19T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000325-01",
+      "transactionId": "BC-000325",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-19T17:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000326-01",
+      "transactionId": "BC-000326",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-21T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000327-01",
+      "transactionId": "BC-000327",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-21T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000328-01",
+      "transactionId": "BC-000328",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-21T15:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000329-01",
+      "transactionId": "BC-000329",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-23T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000330-01",
+      "transactionId": "BC-000330",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-23T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000331-01",
+      "transactionId": "BC-000331",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-25T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000332-01",
+      "transactionId": "BC-000332",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-25T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000333-01",
+      "transactionId": "BC-000333",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-25T15:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000334-01",
+      "transactionId": "BC-000334",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-25T17:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000335-01",
+      "transactionId": "BC-000335",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-27T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000336-01",
+      "transactionId": "BC-000336",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-27T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000337-01",
+      "transactionId": "BC-000337",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-29T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000338-01",
+      "transactionId": "BC-000338",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-29T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000339-01",
+      "transactionId": "BC-000339",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Chidi"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-29T15:45:00.000Z"
+    },
+    {
+      "id": "aud-BC-000340-01",
+      "transactionId": "BC-000340",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-31T10:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000341-01",
+      "transactionId": "BC-000341",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Samuel"
+      },
+      "changedBy": "Samuel",
+      "changedById": "usr-barber-02",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-31T13:30:00.000Z"
+    },
+    {
+      "id": "aud-BC-000342-01",
+      "transactionId": "BC-000342",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 3000,
+        "paymentMethod": "transfer",
+        "status": "completed",
+        "barber": "Anthony"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Initial sale recorded",
+      "timestamp": "2026-10-31T17:00:00.000Z"
+    },
+    {
+      "id": "aud-BC-000343-1795315238778",
+      "transactionId": "BC-000343",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "barber": "Anthony",
+        "items": "Regular Haircut x1 (₦1000), Shaving / Carving x1 (₦500)"
+      },
+      "changedBy": "Anthony",
+      "changedById": "usr-barber-01",
+      "reason": "Sale recorded",
+      "timestamp": "2026-11-22T02:40:38.702Z"
+    },
+    {
+      "id": "aud-BC-000343-1795315238811",
+      "transactionId": "BC-000343",
+      "action": "edit",
+      "previousValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "cash",
+        "employeeName": "Anthony",
+        "items": [
+          {
+            "serviceId": "srv-01",
+            "serviceName": "Regular Haircut",
+            "unitPrice": 1000,
+            "quantity": 1,
+            "total": 1000
+          },
+          {
+            "serviceId": "srv-03",
+            "serviceName": "Shaving / Carving",
+            "unitPrice": 500,
+            "quantity": 1,
+            "total": 500
+          }
+        ]
+      },
+      "newValue": {
+        "totalAmount": 1500,
+        "paymentMethod": "transfer",
+        "employeeName": "Anthony",
+        "items": [
+          {
+            "serviceId": "srv-01",
+            "serviceName": "Regular Haircut",
+            "unitPrice": 1000,
+            "quantity": 1,
+            "total": 1000
+          },
+          {
+            "serviceId": "srv-03",
+            "serviceName": "Shaving / Carving",
+            "unitPrice": 500,
+            "quantity": 1,
+            "total": 500
+          }
+        ]
+      },
+      "changedBy": "Emmanuel (Owner)",
+      "changedById": "usr-owner-01",
+      "reason": "Customer switched to bank transfer at counter",
+      "timestamp": "2026-11-22T02:40:38.811Z"
+    },
+    {
+      "id": "aud-BC-000343-1795315238819",
+      "transactionId": "BC-000343",
+      "action": "void",
+      "previousValue": {
+        "status": "completed",
+        "totalAmount": 1500
+      },
+      "newValue": {
+        "status": "voided"
+      },
+      "changedBy": "Emmanuel (Owner)",
+      "changedById": "usr-owner-01",
+      "reason": "Customer card declined / transaction cancelled",
+      "timestamp": "2026-11-22T02:40:38.819Z"
+    },
+    {
+      "id": "aud-BC-000344-1795316194083",
+      "transactionId": "BC-000344",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 500,
+        "paymentMethod": "cash",
+        "barber": "Chidi",
+        "items": "Kids Cut x1 (₦500)"
+      },
+      "changedBy": "Chidi",
+      "changedById": "usr-barber-03",
+      "reason": "Sale recorded",
+      "timestamp": "2026-11-22T02:56:34.015Z"
+    },
+    {
+      "id": "aud-BC-000345-1795319095090",
+      "transactionId": "BC-000345",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 4000,
+        "paymentMethod": "transfer",
+        "barber": "Emmanuel (Owner)",
+        "items": "Regular Haircut x4 (₦1000)"
+      },
+      "changedBy": "Emmanuel (Owner)",
+      "changedById": "usr-owner-01",
+      "reason": "Sale recorded",
+      "timestamp": "2026-11-22T03:44:55.085Z"
+    },
+    {
+      "id": "aud-BC-000346-1795323848482",
+      "transactionId": "BC-000346",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "barber": "Emmanuel (Owner)",
+        "items": "Regular Haircut x1 (₦1000)"
+      },
+      "changedBy": "Emmanuel (Owner)",
+      "changedById": "usr-owner-01",
+      "reason": "Sale recorded",
+      "timestamp": "2026-11-22T05:04:08.465Z"
+    },
+    {
+      "id": "aud-BC-000347-1795922417403",
+      "transactionId": "BC-000347",
+      "action": "create",
+      "previousValue": null,
+      "newValue": {
+        "totalAmount": 1000,
+        "paymentMethod": "cash",
+        "barber": "Emmanuel (Owner)",
+        "items": "Regular Haircut x1 (₦1000)"
+      },
+      "changedBy": "Emmanuel (Owner)",
+      "changedById": "usr-owner-01",
+      "reason": "Sale recorded",
+      "timestamp": "2026-11-29T03:20:17.386Z"
+    },
+    {
+      "id": "aud-BC-000347-1795922417435",
+      "transactionId": "BC-000347",
+      "action": "void",
+      "previousValue": {
+        "status": "completed",
+        "totalAmount": 1000
+      },
+      "newValue": {
+        "status": "voided"
+      },
+      "changedBy": "Emmanuel (Owner)",
+      "changedById": "usr-owner-01",
+      "reason": "Undone from POS",
+      "timestamp": "2026-11-29T03:20:17.435Z"
+    }
+  ],
+  "settings": {
+    "shopName": "Barber's Club",
+    "currency": "₦",
+    "defaultCommissionRate": 40,
+    "enableCommissionTracking": true,
+    "requireOverrideReason": true,
+    "allowBarberVoidRecentMinutes": 0
+  }
+}
