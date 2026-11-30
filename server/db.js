@@ -5,12 +5,20 @@ import { hashPin } from './utils/security.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DATA_DIR = path.join(__dirname, 'data');
+const BUNDLED_DATA_DIR = path.join(__dirname, 'data');
+const BUNDLED_DB_FILE = path.join(BUNDLED_DATA_DIR, 'store.json');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL ? '/tmp/barbers-club-data' : BUNDLED_DATA_DIR;
 const DB_FILE = path.join(DATA_DIR, 'store.json');
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+// Seed writable /tmp store from bundled store.json on Vercel cold starts
+if (IS_VERCEL && !fs.existsSync(DB_FILE) && fs.existsSync(BUNDLED_DB_FILE)) {
+  fs.copyFileSync(BUNDLED_DB_FILE, DB_FILE);
 }
 
 // Initial seed data generator
