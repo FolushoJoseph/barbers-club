@@ -8,7 +8,7 @@ import { NavArea, canAccessArea } from './config/navigation';
 import { WindowChrome } from './components/common/WindowChrome';
 import { QuickUserSwitchModal } from './components/common/QuickUserSwitchModal';
 import { ReceiptModal } from './components/common/ReceiptModal';
-import { LoginScreen, FirstLoginPinSetupScreen, IdleLockScreen } from './components/auth/AuthScreens';
+import { ShopSetupScreen, LoginScreen, FirstLoginPinSetupScreen, IdleLockScreen } from './components/auth/AuthScreens';
 import { NewSaleView } from './components/pos/NewSaleView';
 import { OwnerDashboard } from './components/dashboard/OwnerDashboard';
 import { BarberDashboard } from './components/dashboard/BarberDashboard';
@@ -28,7 +28,7 @@ const IS_DEMO_OR_DEV =
   (typeof window !== 'undefined' && window.location.search.includes('demo=1'));
 
 const MainApp: React.FC = () => {
-  const { user, isAdmin, loading, isLocked, mustChangePin } = useAuth();
+  const { user, isAdmin, loading, needsSetup, isLocked, mustChangePin } = useAuth();
   const { isOnline, queuedSales, syncQueue, isSyncing } = useOffline();
   const { isMobile, isWide } = useDeviceSimulator();
   const { activeToast, dismissToast } = useToast();
@@ -141,7 +141,7 @@ const MainApp: React.FC = () => {
   }
 
   if (!user) {
-    return <LoginScreen />;
+    return needsSetup ? <ShopSetupScreen /> : <LoginScreen />;
   }
 
   if (mustChangePin) {

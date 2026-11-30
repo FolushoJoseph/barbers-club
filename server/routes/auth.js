@@ -1,5 +1,6 @@
 import express from 'express';
-import { db } from '../db.js';
+import crypto from 'crypto';
+import { db, getStarterServices } from '../db.js';
 import { authenticate } from '../middleware/auth.js';
 import {
   verifyPin,
@@ -34,6 +35,112 @@ function checkRateLimit(req, res, next) {
   }
   next();
 }
+
+// Check whether the shop needs first-run owner setup
+router.get('/setup-status', (req, res) => {
+  res.json({ needsSetup: !Array.isArray(db.data.users) || db.data.users.length === 0 });
+});
+
+// First-run shop & owner setup (only available when no users exist)
+router.post('/setup-shop', (req, res) => {
+  if (Array.isArray(db.data.users) && db.data.users.length > 0) {
+    return res.status(409).json({ error: 'Shop is already set up. Please sign in.' });
+  }
+
+  const {
+    shopName,
+    ownerName,
+    username,
+    pin,
+    confirmPin,
+    currency,
+    includeStarterServices = true
+  } = req.body || {};
+
+  if (!shopName || typeof shopName !== 'string' || !shopName.trim()) {
+    return res.status(400).json({ error: 'Shop name is required' });
+  }
+  if (!ownerName || typeof ownerName !== 'string' || !ownerName.trim()) {
+    return res.status(400).json({ error: 'Owner name is required' });
+  }
+
+  const cleanUsername = typeof username === 'string' ? username.trim().toLowerCase() : '';
+  if (!cleanUsername || !/^[a-z0-9._-]{2,32}$/.test(cleanUsername)) {
+    return res.status(400).json({
+      error: 'Username must be 2-32 characters (letters, numbers, ., _, or -)'
+    });
+  }
+
+  if (pin !== confirmPin) {
+    return res.status(400).json({ error: 'PINs do not match' });
+  }
+
+  const pinError = validatePin(pin);
+  if (pinError) {
+    return res.status(400).json({ error: pinError });
+  }
+
+  const now = new Date().toISOString();
+  const starterServices = includeStarterServices ? getStarterServices() : [];
+  const favoriteServiceIds = starterServices.slice(0, 5).map(s => s.id);
+
+  const owner = {
+    id: `usr-owner-${crypto.randomUUID().slice(0, 8)}`,
+    name: ownerName.trim(),
+    username: cleanUsername,
+    email: '',
+    pinHash: hashPin(pin),
+    role: 'admin',
+    status: 'active',
+    mustChangePin: false,
+    failedPinAttempts: 0,
+    lockedAt: null,
+    tokenVersion: 1,
+    favoriteServiceIds,
+    lastPaymentMethod: 'cash',
+    phone: '',
+    commissionType: 'percentage',
+    commissionRate: 0,
+    createdAt: now
+  };
+
+  db.data.users = [owner];
+  db.data.services = starterServices;
+  db.data.transactions = [];
+  db.data.expenses = [];
+  db.data.auditLogs = [];
+  db.data.settings = {
+    ...(db.data.settings || {}),
+    shopName: shopName.trim(),
+    currency: typeof currency === 'string' && currency.trim() ? currency.trim() : '₦',
+    defaultCommissionRate: 40,
+    requireOverrideReason: true,
+    allowBarberVoidRecentMinutes: 15,
+    idleTimeoutMinutes: 5
+  };
+
+  logAuditEvent(db, {
+    transactionId: owner.id,
+    action: 'shop_setup',
+    previousValue: null,
+    newValue: { shopName: db.data.settings.shopName, owner: owner.username },
+    changedBy: owner.name,
+    changedById: owner.id,
+    reason: 'Initial shop setup completed'
+  });
+
+  db.save();
+
+  const token = signToken(owner);
+  const offlineVerifier = createOfflineVerifier(pin);
+
+  res.status(201).json({
+    token,
+    user: sanitizeUser(owner),
+    offlineVerifier,
+    settings: db.data.settings
+  });
+});
 
 // List public non-deactivated users for shared POS Switch User (NEVER expose PINs)
 router.get('/users', (req, res) => {

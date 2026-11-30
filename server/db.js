@@ -1,24 +1,111 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import pg from 'pg';
 import { hashPin } from './utils/security.js';
+
+const { Pool } = pg;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const BUNDLED_DATA_DIR = path.join(__dirname, 'data');
 const BUNDLED_DB_FILE = path.join(BUNDLED_DATA_DIR, 'store.json');
 const IS_VERCEL = Boolean(process.env.VERCEL);
+const PG_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 const DATA_DIR = IS_VERCEL ? '/tmp/barbers-club-data' : BUNDLED_DATA_DIR;
 const DB_FILE = path.join(DATA_DIR, 'store.json');
 
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!PG_URL) {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (IS_VERCEL && !fs.existsSync(DB_FILE) && fs.existsSync(BUNDLED_DB_FILE)) {
+    fs.copyFileSync(BUNDLED_DB_FILE, DB_FILE);
+  }
 }
 
-// Seed writable /tmp store from bundled store.json on Vercel cold starts
-if (IS_VERCEL && !fs.existsSync(DB_FILE) && fs.existsSync(BUNDLED_DB_FILE)) {
-  fs.copyFileSync(BUNDLED_DB_FILE, DB_FILE);
+export function getStarterServices() {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'srv-01',
+      name: 'Regular Haircut',
+      price: 1000,
+      category: 'cut',
+      description: 'Standard precision haircut and neck cleanup',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: 'srv-02',
+      name: 'Kids Cut',
+      price: 500,
+      category: 'cut',
+      description: 'Gentle haircut for children under 12',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: 'srv-03',
+      name: 'Shaving / Carving',
+      price: 500,
+      category: 'shave',
+      description: 'Beard trim, lineup, razor carve, and aftershave',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: 'srv-04',
+      name: 'Black Dye',
+      price: 500,
+      category: 'dye',
+      description: 'Natural black organic beard or hair color restoration',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: 'srv-05',
+      name: 'Color Dye',
+      price: 1000,
+      category: 'dye',
+      description: 'Custom fashion hair coloring and tinting',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: 'srv-06',
+      name: 'Home Service',
+      price: 3000,
+      category: 'vip',
+      description: 'Mobile on-location grooming service',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now
+    }
+  ];
+}
+
+export function generateEmptyData() {
+  return {
+    users: [],
+    services: [],
+    transactions: [],
+    expenses: [],
+    auditLogs: [],
+    settings: {
+      shopName: "Barber's Club",
+      currency: '₦',
+      defaultCommissionRate: 40,
+      requireOverrideReason: true,
+      allowBarberVoidRecentMinutes: 15,
+      idleTimeoutMinutes: 5
+    }
+  };
 }
 
 // Initial seed data generator
@@ -407,8 +494,57 @@ function generateSeedData() {
 
 class Database {
   constructor() {
-    this.data = null;
-    this.load();
+    this.data = generateEmptyData();
+    this._pool = PG_URL
+      ? new Pool({
+          connectionString: PG_URL,
+          ssl: PG_URL.includes('localhost') || PG_URL.includes('127.0.0.1')
+            ? false
+            : { rejectUnauthorized: false }
+        })
+      : null;
+    this._pgTableReady = false;
+    this._pendingSave = Promise.resolve();
+    if (!this._pool) {
+      this.load();
+    }
+  }
+
+  async _ensurePgTable() {
+    if (!this._pool || this._pgTableReady) return;
+    await this._pool.query(`
+      CREATE TABLE IF NOT EXISTS app_state (
+        id TEXT PRIMARY KEY,
+        data JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this._pgTableReady = true;
+  }
+
+  async ensureFresh() {
+    if (!this._pool) return;
+    await this._pendingSave;
+    await this._ensurePgTable();
+    const { rows } = await this._pool.query(
+      'SELECT data FROM app_state WHERE id = $1',
+      ['default']
+    );
+    if (rows.length > 0 && rows[0].data) {
+      this.data = rows[0].data;
+      this.migrate();
+    } else {
+      this.data = generateEmptyData();
+      await this._pool.query(
+        'INSERT INTO app_state (id, data, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (id) DO NOTHING',
+        ['default', JSON.stringify(this.data)]
+      );
+    }
+  }
+
+  async flush() {
+    if (!this._pool) return;
+    await this._pendingSave;
   }
 
   load() {
@@ -418,12 +554,12 @@ class Database {
         this.data = JSON.parse(raw);
         this.migrate();
       } else {
-        this.data = generateSeedData();
+        this.data = generateEmptyData();
         this.save();
       }
     } catch (err) {
-      console.error('Error reading database file, recreating seed data:', err);
-      this.data = generateSeedData();
+      console.error('Error reading database file, initializing fresh empty store:', err);
+      this.data = generateEmptyData();
       this.save();
     }
   }
@@ -499,6 +635,23 @@ class Database {
   }
 
   save() {
+    if (this._pool) {
+      const payload = JSON.stringify(this.data);
+      this._pendingSave = this._pendingSave
+        .then(async () => {
+          await this._ensurePgTable();
+          await this._pool.query(
+            `INSERT INTO app_state (id, data, updated_at)
+             VALUES ($1, $2::jsonb, NOW())
+             ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+            ['default', payload]
+          );
+        })
+        .catch((err) => {
+          console.error('Error saving database to Postgres:', err);
+        });
+      return;
+    }
     try {
       const tempPath = `${DB_FILE}.tmp`;
       fs.writeFileSync(tempPath, JSON.stringify(this.data, null, 2), 'utf-8');
@@ -510,6 +663,12 @@ class Database {
 
   resetToSeed() {
     this.data = generateSeedData();
+    this.save();
+    return this.data;
+  }
+
+  resetToEmpty() {
+    this.data = generateEmptyData();
     this.save();
     return this.data;
   }

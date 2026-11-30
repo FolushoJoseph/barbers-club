@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { db } from './db.js';
 
 import authRouter from './routes/auth.js';
 import salesRouter from './routes/sales.js';
@@ -34,6 +35,21 @@ app.use(express.json());
 // Serve static Logo directory
 const logoDir = path.join(__dirname, '..', 'Logo');
 app.use('/logo-assets', express.static(logoDir));
+
+// Ensure Postgres state is loaded before handling API requests and flushed before sending JSON
+app.use('/api', async (req, res, next) => {
+  try {
+    await db.ensureFresh();
+  } catch (err) {
+    return next(err);
+  }
+  const origJson = res.json.bind(res);
+  res.json = async (body) => {
+    await db.flush();
+    return origJson(body);
+  };
+  next();
+});
 
 // API Routes
 app.use('/api/auth', authRouter);

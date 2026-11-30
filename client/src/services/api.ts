@@ -40,6 +40,30 @@ class ApiService {
   }
 
   // Auth
+  async getSetupStatus(): Promise<{ needsSetup: boolean }> {
+    return this.request<{ needsSetup: boolean }>('/auth/setup-status');
+  }
+
+  async setupShop(payload: {
+    shopName: string;
+    ownerName: string;
+    username: string;
+    pin: string;
+    confirmPin: string;
+    currency?: string;
+    includeStarterServices?: boolean;
+  }): Promise<{
+    token: string;
+    user: User;
+    offlineVerifier?: { salt: string; hash: string };
+    settings: Settings;
+  }> {
+    return this.request('/auth/setup-shop', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
   async login(payload: { pin: string; userId?: string; username?: string }): Promise<{
     token: string;
     user: User;

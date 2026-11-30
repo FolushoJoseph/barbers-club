@@ -57,6 +57,7 @@ function saveOfflineVerifier(userId: string, verifier?: { salt: string; hash: st
 interface AuthContextType {
   user: User | null;
   trustedUser: TrustedUserHint | null;
+  needsSetup: boolean;
   loading: boolean;
   isAdmin: boolean;
   isBarber: boolean;
@@ -64,6 +65,15 @@ interface AuthContextType {
   mustChangePin: boolean;
   idleTimeoutMinutes: number;
   setIdleTimeoutMinutes: (mins: number) => void;
+  setupShop: (payload: {
+    shopName: string;
+    ownerName: string;
+    username: string;
+    pin: string;
+    confirmPin: string;
+    currency?: string;
+    includeStarterServices?: boolean;
+  }) => Promise<void>;
   login: (payload: { pin: string; userId?: string; username?: string }) => Promise<void>;
   switchUser: (userId: string, pin: string) => Promise<void>;
   setupPermanentPin: (newPin: string, confirmPin: string) => Promise<void>;
@@ -87,6 +97,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null;
     }
   });
+  const [needsSetup, setNeedsSetup] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [idleTimeoutMinutes, setIdleTimeoutMinutes] = useState<number>(5);
@@ -112,6 +123,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const initAuth = async () => {
+      try {
+        const status = await api.getSetupStatus();
+        if (status.needsSetup) {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(TRUSTED_USER_KEY);
+          localStorage.removeItem(USER_SNAPSHOT_KEY);
+          localStorage.removeItem(OFFLINE_VERIFIERS_KEY);
+          setTrustedUser(null);
+          setUser(null);
+          setNeedsSetup(true);
+          setLoading(false);
+          return;
+        }
+        setNeedsSetup(false);
+      } catch {
+        // Offline or server unreachable; fall through to token/offline check
+      }
+
       const token = localStorage.getItem(TOKEN_KEY);
       if (!token) {
         setLoading(false);
@@ -189,6 +218,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
     };
   }, [resetIdleTimer, user, isLocked, idleTimeoutMinutes]);
+
+  const setupShop = async (payload: {
+    shopName: string;
+    ownerName: string;
+    username: string;
+    pin: string;
+    confirmPin: string;
+    currency?: string;
+    includeStarterServices?: boolean;
+  }) => {
+    const res = await api.setupShop(payload);
+    setNeedsSetup(false);
+    persistSessionUser(res.user, res.token, res.offlineVerifier);
+  };
 
   const login = async (payload: { pin: string; userId?: string; username?: string }) => {
     // Support offline login for known users on a known device
@@ -297,6 +340,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         trustedUser,
+        needsSetup,
         loading,
         isAdmin,
         isBarber,
@@ -304,6 +348,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         mustChangePin,
         idleTimeoutMinutes,
         setIdleTimeoutMinutes,
+        setupShop,
         login,
         switchUser,
         setupPermanentPin,

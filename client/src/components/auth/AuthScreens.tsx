@@ -8,6 +8,166 @@ import { ArrowLeft, Lock, Scissors, Shield, Users } from 'lucide-react';
 
 type LoginMode = 'trusted' | 'username' | 'staff-list';
 
+export const ShopSetupScreen: React.FC = () => {
+  const { setupShop } = useAuth();
+  const [shopName, setShopName] = useState('');
+  const [ownerName, setOwnerName] = useState('');
+  const [username, setUsername] = useState('');
+  const [currency, setCurrency] = useState('₦');
+  const [pin, setPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [includeStarterServices, setIncludeStarterServices] = useState(true);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleOwnerNameChange = (val: string) => {
+    setOwnerName(val);
+    if (!username || username === ownerName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '')) {
+      setUsername(val.trim().toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '').slice(0, 32));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError('');
+
+    if (!shopName.trim()) {
+      setError('Enter your barbershop name');
+      return;
+    }
+    if (!ownerName.trim()) {
+      setError('Enter your name');
+      return;
+    }
+    if (!username.trim()) {
+      setError('Choose a username');
+      return;
+    }
+    if (!/^\d{6}$/.test(pin)) {
+      setError('PIN must be 6 digits');
+      return;
+    }
+    if (pin !== confirmPin) {
+      setError('PINs do not match');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await setupShop({
+        shopName: shopName.trim(),
+        ownerName: ownerName.trim(),
+        username: username.trim().toLowerCase(),
+        pin,
+        confirmPin,
+        currency: currency.trim() || '₦',
+        includeStarterServices
+      });
+    } catch (err: any) {
+      setError(err.message || 'Could not complete shop setup');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-page text-primary flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-surface border border-border-subtle rounded-[var(--radius-lg)] shadow-[var(--elevation-raised)] p-6 space-y-5">
+        <div className="text-center space-y-1.5">
+          <div className="w-11 h-11 rounded-[var(--radius-md)] bg-action-primary text-action-primary-text font-bold text-base flex items-center justify-center mx-auto">
+            <Scissors size={20} />
+          </div>
+          <h1 className="bc-title-lg text-primary">Set up your barbershop</h1>
+          <p className="text-xs text-muted">
+            Create your owner account to start fresh. You can add barbers and customize services right after.
+          </p>
+        </div>
+
+        {error && <Alert variant="danger" message={error} />}
+
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          <div className="grid grid-cols-[1fr_84px] gap-2.5">
+            <Input
+              label="Shop name"
+              placeholder="e.g. Royal Cuts Barbershop"
+              value={shopName}
+              onChange={e => setShopName(e.target.value)}
+              autoFocus
+            />
+            <Input
+              label="Currency"
+              placeholder="₦"
+              value={currency}
+              onChange={e => setCurrency(e.target.value)}
+              maxLength={4}
+            />
+          </div>
+
+          <Input
+            label="Owner name"
+            placeholder="e.g. David Adeyemi"
+            value={ownerName}
+            onChange={e => handleOwnerNameChange(e.target.value)}
+          />
+
+          <Input
+            label="Owner username"
+            placeholder="e.g. david"
+            value={username}
+            onChange={e => setUsername(e.target.value.toLowerCase())}
+            autoComplete="username"
+          />
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <Input
+              label="6-digit PIN"
+              type="password"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="••••••"
+              value={pin}
+              onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              autoComplete="new-password"
+            />
+            <Input
+              label="Confirm PIN"
+              type="password"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="••••••"
+              value={confirmPin}
+              onChange={e => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              autoComplete="new-password"
+            />
+          </div>
+
+          <label className="flex items-start gap-2.5 p-3 rounded-[var(--radius-md)] border border-border-subtle bg-surface-muted/40 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeStarterServices}
+              onChange={e => setIncludeStarterServices(e.target.checked)}
+              className="mt-0.5 accent-[var(--color-action-primary)]"
+            />
+            <span className="text-xs text-primary leading-relaxed">
+              Include starter services <span className="text-muted">(Regular Haircut, Kids Cut, Shaving, Dye, Home Service — editable anytime)</span>
+            </span>
+          </label>
+
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full"
+            loading={submitting}
+          >
+            Create shop &amp; continue
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 export const LoginScreen: React.FC = () => {
   const { trustedUser, login, clearTrustedUser } = useAuth();
   const [mode, setMode] = useState<LoginMode>(trustedUser ? 'trusted' : 'username');
