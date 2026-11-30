@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import pg from 'pg';
 import { hashPin } from './utils/security.js';
@@ -24,11 +25,13 @@ if (!PG_URL) {
   }
 }
 
-export function getStarterServices() {
+export function getStarterServices(shopId = 'default') {
   const now = new Date().toISOString();
+  const prefix = shopId === 'default' ? 'srv' : `srv-${shopId.slice(-6)}`;
   return [
     {
-      id: 'srv-01',
+      id: `${prefix}-01`,
+      shopId,
       name: 'Regular Haircut',
       price: 1000,
       category: 'cut',
@@ -38,7 +41,8 @@ export function getStarterServices() {
       updatedAt: now
     },
     {
-      id: 'srv-02',
+      id: `${prefix}-02`,
+      shopId,
       name: 'Kids Cut',
       price: 500,
       category: 'cut',
@@ -48,7 +52,8 @@ export function getStarterServices() {
       updatedAt: now
     },
     {
-      id: 'srv-03',
+      id: `${prefix}-03`,
+      shopId,
       name: 'Shaving / Carving',
       price: 500,
       category: 'shave',
@@ -58,7 +63,8 @@ export function getStarterServices() {
       updatedAt: now
     },
     {
-      id: 'srv-04',
+      id: `${prefix}-04`,
+      shopId,
       name: 'Black Dye',
       price: 500,
       category: 'dye',
@@ -68,7 +74,8 @@ export function getStarterServices() {
       updatedAt: now
     },
     {
-      id: 'srv-05',
+      id: `${prefix}-05`,
+      shopId,
       name: 'Color Dye',
       price: 1000,
       category: 'dye',
@@ -78,7 +85,8 @@ export function getStarterServices() {
       updatedAt: now
     },
     {
-      id: 'srv-06',
+      id: `${prefix}-06`,
+      shopId,
       name: 'Home Service',
       price: 3000,
       category: 'vip',
@@ -92,6 +100,7 @@ export function getStarterServices() {
 
 export function generateEmptyData() {
   return {
+    shops: [],
     users: [],
     services: [],
     transactions: [],
@@ -106,6 +115,25 @@ export function generateEmptyData() {
       idleTimeoutMinutes: 5
     }
   };
+}
+
+export function slugifyShopCode(name, existingShops = []) {
+  const base = String(name || 'shop')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 24) || 'shop';
+  const taken = new Set(existingShops.map(s => String(s.code || '').toLowerCase()));
+  if (!taken.has(base)) return base;
+  let i = 2;
+  while (taken.has(`${base}-${i}`)) i += 1;
+  return `${base}-${i}`;
+}
+
+export function getShopById(database, shopId) {
+  if (!database?.data?.shops) return database?.data?.settings || null;
+  return database.data.shops.find(s => s.id === shopId) || database.data.settings || null;
 }
 
 // Initial seed data generator
@@ -566,6 +594,40 @@ class Database {
 
   migrate() {
     let changed = false;
+    if (!Array.isArray(this.data.shops)) {
+      this.data.shops = [];
+      changed = true;
+    }
+
+    // Backfill default shop if legacy single-shop records exist without shopId
+    if (
+      this.data.shops.length === 0 &&
+      ((this.data.users && this.data.users.length > 0) ||
+        (this.data.services && this.data.services.length > 0))
+    ) {
+      const legacySettings = this.data.settings || {};
+      const defaultShop = {
+        id: 'shop-default',
+        code: slugifyShopCode(legacySettings.shopName || 'barbers-club', []),
+        name: legacySettings.shopName || "Barber's Club",
+        currency: legacySettings.currency || '₦',
+        defaultCommissionRate: legacySettings.defaultCommissionRate ?? 40,
+        requireOverrideReason: legacySettings.requireOverrideReason ?? true,
+        allowBarberVoidRecentMinutes: legacySettings.allowBarberVoidRecentMinutes ?? 15,
+        idleTimeoutMinutes: legacySettings.idleTimeoutMinutes ?? 5,
+        createdAt: new Date().toISOString()
+      };
+      this.data.shops.push(defaultShop);
+      for (const col of ['users', 'services', 'transactions', 'expenses', 'auditLogs']) {
+        if (Array.isArray(this.data[col])) {
+          for (const item of this.data[col]) {
+            if (!item.shopId) item.shopId = defaultShop.id;
+          }
+        }
+      }
+      changed = true;
+    }
+
     const legacyPins = {
       'usr-owner-01': '258014',
       'usr-barber-01': '135792',

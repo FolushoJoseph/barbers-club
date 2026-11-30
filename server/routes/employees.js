@@ -13,12 +13,15 @@ const router = express.Router();
 
 // List employees (supports optional startDate / endDate for Staff Earnings)
 router.get('/', authenticate, (req, res) => {
+  const shopUsers = db.data.users.filter(u => u.shopId === req.user.shopId);
+
   // If barber requests, return safe active list for UI selectors
   if (req.user.role !== 'admin') {
-    const safeList = db.data.users
+    const safeList = shopUsers
       .filter(u => u.status === 'active')
       .map(u => ({
         id: u.id,
+        shopId: u.shopId,
         name: u.name,
         username: u.username,
         role: u.role,
@@ -30,9 +33,9 @@ router.get('/', authenticate, (req, res) => {
   const { startDate, endDate } = req.query;
 
   // Admin gets sanitized details with period-filtered performance aggregates (NEVER pinHash)
-  const employees = db.data.users.map(u => {
+  const employees = shopUsers.map(u => {
     let barberSales = db.data.transactions.filter(
-      t => t.employeeId === u.id && t.status === 'completed'
+      t => t.shopId === req.user.shopId && t.employeeId === u.id && t.status === 'completed'
     );
     if (startDate) barberSales = barberSales.filter(t => t.date >= startDate);
     if (endDate) barberSales = barberSales.filter(t => t.date <= endDate);
@@ -64,22 +67,23 @@ router.get('/', authenticate, (req, res) => {
 router.get('/check-username', authenticate, requireAdmin, (req, res) => {
   const { username = '', excludeId = '' } = req.query;
   const clean = String(username).trim().toLowerCase();
+  const shopUsers = db.data.users.filter(u => u.shopId === req.user.shopId);
 
   if (!clean || !/^[a-z0-9._-]{2,32}$/.test(clean)) {
     return res.json({
       available: false,
       error: 'Use 2–32 lowercase letters, numbers, dots, or underscores',
-      suggestion: suggestUsername(clean, db.data.users, excludeId || null)
+      suggestion: suggestUsername(clean, shopUsers, excludeId || null)
     });
   }
 
-  const exists = db.data.users.some(
+  const exists = shopUsers.some(
     u => u.id !== excludeId && u.username && u.username.toLowerCase() === clean
   );
 
   res.json({
     available: !exists,
-    suggestion: exists ? suggestUsername(clean, db.data.users, excludeId || null) : clean
+    suggestion: exists ? suggestUsername(clean, shopUsers, excludeId || null) : clean
   });
 });
 
@@ -99,7 +103,8 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'Staff name is required' });
   }
 
-  const cleanUsername = (username || suggestUsername(name, db.data.users))
+  const shopUsers = db.data.users.filter(u => u.shopId === req.user.shopId);
+  const cleanUsername = (username || suggestUsername(name, shopUsers))
     .trim()
     .toLowerCase();
 
@@ -107,21 +112,26 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'Username must be 2–32 lowercase characters (letters, numbers, ., _, -)' });
   }
 
-  const duplicate = db.data.users.find(
+  const duplicate = shopUsers.find(
     u => u.username && u.username.toLowerCase() === cleanUsername
   );
   if (duplicate) {
     return res.status(409).json({ error: 'Username already taken' });
   }
 
-  const existingCount = db.data.users.length;
+  const existingCount = shopUsers.length;
   const validRole = ['admin', 'barber'].includes(role) ? role : 'barber';
   const newId = `usr-${validRole === 'admin' ? 'owner' : 'barber'}-${String(existingCount + 1).padStart(2, '0')}-${Date.now().toString(36).slice(-3)}`;
   const now = new Date().toISOString();
   const temporaryPin = generateTempPin();
+  const shopServiceIds = db.data.services
+    .filter(s => s.shopId === req.user.shopId && s.status === 'active')
+    .slice(0, 5)
+    .map(s => s.id);
 
   const newEmployee = {
     id: newId,
+    shopId: req.user.shopId,
     name: name.trim(),
     username: cleanUsername,
     email: email ? email.trim() : `${cleanUsername}@barbersclub.com`,
@@ -132,7 +142,7 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
     failedPinAttempts: 0,
     lockedAt: null,
     tokenVersion: 1,
-    favoriteServiceIds: ['srv-01', 'srv-02', 'srv-03', 'srv-04', 'srv-05'],
+    favoriteServiceIds: shopServiceIds,
     lastPaymentMethod: 'cash',
     phone: phone.trim(),
     commissionType: ['percentage', 'fixed'].includes(commissionType) ? commissionType : 'percentage',
@@ -142,6 +152,7 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
 
   db.data.users.push(newEmployee);
   logAuditEvent(db, {
+    shopId: req.user.shopId,
     transactionId: newEmployee.id,
     action: 'staff_create',
     previousValue: null,
@@ -161,7 +172,7 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
 
 // Edit employee (Admin only) — never accepts/returns plaintext PIN
 router.put('/:id', authenticate, requireAdmin, (req, res) => {
-  const user = db.data.users.find(u => u.id === req.params.id);
+  const user = db.data.users.find(u => u.id === req.params.id && u.shopId === req.user.shopId);
   if (!user) {
     return res.status(404).json({ error: 'Employee not found' });
   }
@@ -174,7 +185,7 @@ router.put('/:id', authenticate, requireAdmin, (req, res) => {
       return res.status(400).json({ error: 'Invalid username format' });
     }
     const duplicate = db.data.users.find(
-      u => u.id !== user.id && u.username && u.username.toLowerCase() === cleanUsername
+      u => u.shopId === req.user.shopId && u.id !== user.id && u.username && u.username.toLowerCase() === cleanUsername
     );
     if (duplicate) {
       return res.status(409).json({ error: 'Username already taken' });
@@ -188,7 +199,7 @@ router.put('/:id', authenticate, requireAdmin, (req, res) => {
   if (phone !== undefined) user.phone = phone.trim();
   if (role !== undefined && ['admin', 'barber'].includes(role)) {
     if (prevRole === 'admin' && role === 'barber') {
-      const activeAdmins = db.data.users.filter(u => u.role === 'admin' && u.status === 'active');
+      const activeAdmins = db.data.users.filter(u => u.shopId === req.user.shopId && u.role === 'admin' && u.status === 'active');
       if (activeAdmins.length <= 1 && user.status === 'active') {
         return res.status(400).json({ error: 'Cannot demote the sole active owner' });
       }
@@ -202,6 +213,7 @@ router.put('/:id', authenticate, requireAdmin, (req, res) => {
 
   if (prevRole !== user.role) {
     logAuditEvent(db, {
+      shopId: req.user.shopId,
       transactionId: user.id,
       action: 'role_change',
       previousValue: { role: prevRole },
@@ -219,7 +231,7 @@ router.put('/:id', authenticate, requireAdmin, (req, res) => {
 
 // Reset PIN (Admin only) — generates one-time temp PIN, forces setup on next login, invalidates sessions
 router.post('/:id/reset-pin', authenticate, requireAdmin, (req, res) => {
-  const user = db.data.users.find(u => u.id === req.params.id);
+  const user = db.data.users.find(u => u.id === req.params.id && u.shopId === req.user.shopId);
   if (!user) {
     return res.status(404).json({ error: 'Employee not found' });
   }
@@ -238,6 +250,7 @@ router.post('/:id/reset-pin', authenticate, requireAdmin, (req, res) => {
   user.tokenVersion = (user.tokenVersion || 1) + 1;
 
   logAuditEvent(db, {
+    shopId: req.user.shopId,
     transactionId: user.id,
     action: 'pin_reset',
     previousValue: { status: prevStatus },
@@ -258,7 +271,7 @@ router.post('/:id/reset-pin', authenticate, requireAdmin, (req, res) => {
 
 // Unlock locked account (Admin only)
 router.post('/:id/unlock', authenticate, requireAdmin, (req, res) => {
-  const user = db.data.users.find(u => u.id === req.params.id);
+  const user = db.data.users.find(u => u.id === req.params.id && u.shopId === req.user.shopId);
   if (!user) {
     return res.status(404).json({ error: 'Employee not found' });
   }
@@ -272,6 +285,7 @@ router.post('/:id/unlock', authenticate, requireAdmin, (req, res) => {
   user.lockedAt = null;
 
   logAuditEvent(db, {
+    shopId: req.user.shopId,
     transactionId: user.id,
     action: 'account_unlock',
     previousValue: { status: 'locked' },
@@ -291,7 +305,7 @@ router.post('/:id/unlock', authenticate, requireAdmin, (req, res) => {
 
 // Toggle employee status: active <-> inactive (Admin only)
 router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
-  const user = db.data.users.find(u => u.id === req.params.id);
+  const user = db.data.users.find(u => u.id === req.params.id && u.shopId === req.user.shopId);
   if (!user) {
     return res.status(404).json({ error: 'Employee not found' });
   }
@@ -302,7 +316,7 @@ router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
   }
 
   if (user.role === 'admin' && status === 'inactive') {
-    const activeAdmins = db.data.users.filter(u => u.role === 'admin' && u.status === 'active');
+    const activeAdmins = db.data.users.filter(u => u.shopId === req.user.shopId && u.role === 'admin' && u.status === 'active');
     if (activeAdmins.length <= 1) {
       return res.status(400).json({ error: 'Cannot deactivate the sole active administrator account' });
     }
@@ -321,6 +335,7 @@ router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
   }
 
   logAuditEvent(db, {
+    shopId: req.user.shopId,
     transactionId: user.id,
     action: status === 'inactive' ? 'staff_deactivate' : 'staff_reactivate',
     previousValue: { status: prevStatus },
@@ -344,13 +359,13 @@ router.get('/:id/performance', authenticate, (req, res) => {
     return res.status(403).json({ error: 'Access denied: cannot view other barbers\' performance' });
   }
 
-  const user = db.data.users.find(u => u.id === req.params.id);
+  const user = db.data.users.find(u => u.id === req.params.id && u.shopId === req.user.shopId);
   if (!user) {
     return res.status(404).json({ error: 'Employee not found' });
   }
 
   const { startDate, endDate } = req.query;
-  let sales = db.data.transactions.filter(t => t.employeeId === user.id && t.status === 'completed');
+  let sales = db.data.transactions.filter(t => t.shopId === req.user.shopId && t.employeeId === user.id && t.status === 'completed');
 
   if (startDate) sales = sales.filter(t => t.date >= startDate);
   if (endDate) sales = sales.filter(t => t.date <= endDate);

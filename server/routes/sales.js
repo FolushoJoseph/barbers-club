@@ -1,5 +1,5 @@
 import express from 'express';
-import { db } from '../db.js';
+import { db, getShopById } from '../db.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -46,7 +46,7 @@ router.get('/', authenticate, (req, res) => {
     limit = 50
   } = req.query;
 
-  let list = [...db.data.transactions];
+  let list = db.data.transactions.filter(t => t.shopId === req.user.shopId);
 
   // RBAC: Barber can only view their own sales
   if (req.user.role !== 'admin') {
@@ -111,7 +111,7 @@ router.get('/', authenticate, (req, res) => {
 
 // Get single transaction details
 router.get('/:id', authenticate, (req, res) => {
-  const tx = db.data.transactions.find(t => t.id === req.params.id);
+  const tx = db.data.transactions.find(t => t.id === req.params.id && t.shopId === req.user.shopId);
   if (!tx) {
     return res.status(404).json({ error: 'Transaction not found' });
   }
@@ -121,7 +121,7 @@ router.get('/:id', authenticate, (req, res) => {
     return res.status(403).json({ error: 'Access denied to this transaction' });
   }
 
-  const logs = db.data.auditLogs.filter(l => l.transactionId === tx.id);
+  const logs = db.data.auditLogs.filter(l => l.shopId === req.user.shopId && l.transactionId === tx.id);
 
   res.json({ sale: tx, auditTrail: logs });
 });
@@ -139,7 +139,7 @@ router.post('/', authenticate, (req, res) => {
 
   // Idempotency check: prevent accidental double-tap submission
   if (idempotencyKey) {
-    const existing = db.data.transactions.find(t => t.idempotencyKey === idempotencyKey);
+    const existing = db.data.transactions.find(t => t.shopId === req.user.shopId && t.idempotencyKey === idempotencyKey);
     if (existing) {
       return res.status(200).json({
         sale: existing,
@@ -160,7 +160,7 @@ router.post('/', authenticate, (req, res) => {
   // Determine assigned barber
   let assignedBarber = req.user;
   if (req.user.role === 'admin' && barberId) {
-    const foundBarber = db.data.users.find(u => u.id === barberId);
+    const foundBarber = db.data.users.find(u => u.id === barberId && u.shopId === req.user.shopId);
     if (!foundBarber || foundBarber.status !== 'active') {
       return res.status(400).json({ error: 'Selected barber is invalid or inactive' });
     }
@@ -175,7 +175,7 @@ router.post('/', authenticate, (req, res) => {
   let calculatedTotal = 0;
 
   for (const item of items) {
-    const srv = db.data.services.find(s => s.id === item.serviceId);
+    const srv = db.data.services.find(s => s.id === item.serviceId && s.shopId === req.user.shopId);
     if (!srv) {
       return res.status(400).json({ error: `Service "${item.serviceName || item.serviceId}" does not exist` });
     }
@@ -226,6 +226,7 @@ router.post('/', authenticate, (req, res) => {
 
   const newSale = {
     id: txId,
+    shopId: req.user.shopId,
     items: processedItems,
     totalAmount: finalTotal,
     employeeId: assignedBarber.id,
@@ -249,6 +250,7 @@ router.post('/', authenticate, (req, res) => {
   // Add initial audit log
   db.data.auditLogs.push({
     id: `aud-${txId}-${Date.now()}`,
+    shopId: req.user.shopId,
     transactionId: txId,
     action: overrideReason ? 'override' : 'create',
     previousValue: null,
@@ -274,7 +276,7 @@ router.post('/', authenticate, (req, res) => {
 
 // Edit an existing transaction (Admin only, or within permitted rules)
 router.put('/:id', authenticate, (req, res) => {
-  const tx = db.data.transactions.find(t => t.id === req.params.id);
+  const tx = db.data.transactions.find(t => t.id === req.params.id && t.shopId === req.user.shopId);
   if (!tx) {
     return res.status(404).json({ error: 'Transaction not found' });
   }
@@ -302,7 +304,7 @@ router.put('/:id', authenticate, (req, res) => {
   };
 
   if (barberId) {
-    const barber = db.data.users.find(u => u.id === barberId);
+    const barber = db.data.users.find(u => u.id === barberId && u.shopId === req.user.shopId);
     if (barber) {
       tx.employeeId = barber.id;
       tx.employeeName = barber.name;
@@ -329,6 +331,7 @@ router.put('/:id', authenticate, (req, res) => {
   // Append audit trail
   db.data.auditLogs.push({
     id: `aud-${tx.id}-${Date.now()}`,
+    shopId: req.user.shopId,
     transactionId: tx.id,
     action: 'edit',
     previousValue: previousSnapshot,
@@ -351,7 +354,7 @@ router.put('/:id', authenticate, (req, res) => {
 
 // Void a transaction
 router.post('/:id/void', authenticate, (req, res) => {
-  const tx = db.data.transactions.find(t => t.id === req.params.id);
+  const tx = db.data.transactions.find(t => t.id === req.params.id && t.shopId === req.user.shopId);
   if (!tx) {
     return res.status(404).json({ error: 'Transaction not found' });
   }
@@ -366,7 +369,8 @@ router.post('/:id/void', authenticate, (req, res) => {
   }
 
   if (req.user.role !== 'admin') {
-    const windowMins = Number(db.data.settings?.allowBarberVoidRecentMinutes ?? 0);
+    const shop = getShopById(db, req.user.shopId);
+    const windowMins = Number(shop?.allowBarberVoidRecentMinutes ?? 0);
     if (windowMins <= 0) {
       return res.status(403).json({ error: 'Only the owner can void recorded sales' });
     }
@@ -393,6 +397,7 @@ router.post('/:id/void', authenticate, (req, res) => {
 
   db.data.auditLogs.push({
     id: `aud-${tx.id}-${Date.now()}`,
+    shopId: req.user.shopId,
     transactionId: tx.id,
     action: 'void',
     previousValue: { status: 'completed', totalAmount: tx.totalAmount },
@@ -413,7 +418,7 @@ router.post('/:id/void', authenticate, (req, res) => {
 
 // Restore a voided transaction (8-second undo window)
 router.post('/:id/unvoid', authenticate, (req, res) => {
-  const tx = db.data.transactions.find(t => t.id === req.params.id);
+  const tx = db.data.transactions.find(t => t.id === req.params.id && t.shopId === req.user.shopId);
   if (!tx) {
     return res.status(404).json({ error: 'Transaction not found' });
   }
@@ -435,6 +440,7 @@ router.post('/:id/unvoid', authenticate, (req, res) => {
 
   db.data.auditLogs.push({
     id: `aud-${tx.id}-${Date.now()}`,
+    shopId: req.user.shopId,
     transactionId: tx.id,
     action: 'edit',
     previousValue: { status: 'voided' },
@@ -462,7 +468,7 @@ router.post('/sync', authenticate, (req, res) => {
   for (const item of queue) {
     try {
       if (item.idempotencyKey) {
-        const existing = db.data.transactions.find(t => t.idempotencyKey === item.idempotencyKey);
+        const existing = db.data.transactions.find(t => t.shopId === req.user.shopId && t.idempotencyKey === item.idempotencyKey);
         if (existing) {
           syncedSales.push({ ...existing, alreadySynced: true });
           continue;
@@ -473,6 +479,7 @@ router.post('/sync', authenticate, (req, res) => {
       const now = new Date();
       const sale = {
         id: txId,
+        shopId: req.user.shopId,
         items: item.items,
         totalAmount: Number(item.totalAmount),
         employeeId: req.user.id,
@@ -494,6 +501,7 @@ router.post('/sync', authenticate, (req, res) => {
       db.data.transactions.push(sale);
       db.data.auditLogs.push({
         id: `aud-${txId}-${Date.now()}`,
+        shopId: req.user.shopId,
         transactionId: txId,
         action: 'create',
         previousValue: null,

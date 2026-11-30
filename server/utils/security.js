@@ -82,6 +82,7 @@ export function sanitizeUser(user) {
   if (!user) return null;
   return {
     id: user.id,
+    shopId: user.shopId,
     name: user.name,
     username: user.username,
     email: user.email,
@@ -123,6 +124,7 @@ export function suggestUsername(name, existingUsers = [], excludeId = null) {
 }
 
 export function logAuditEvent(db, {
+  shopId = null,
   transactionId = 'SYSTEM',
   action,
   previousValue = null,
@@ -134,6 +136,7 @@ export function logAuditEvent(db, {
   if (!db.data.auditLogs) db.data.auditLogs = [];
   db.data.auditLogs.push({
     id: `aud-${action}-${Date.now()}-${crypto.randomInt(100, 999)}`,
+    shopId,
     transactionId,
     action,
     previousValue,

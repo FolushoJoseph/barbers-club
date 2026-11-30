@@ -155,7 +155,9 @@ router.get('/', authenticate, (req, res) => {
     const todayStr = new Date().toISOString().split('T')[0];
     
     // Barber's completed sales
-    const mySalesAll = db.data.transactions.filter(t => t.employeeId === req.user.id && t.status === 'completed');
+    const mySalesAll = db.data.transactions.filter(
+      t => t.shopId === req.user.shopId && t.employeeId === req.user.id && t.status === 'completed'
+    );
     const myTodaySales = mySalesAll.filter(t => t.date === todayStr);
     const myPeriodSales = mySalesAll.filter(t => t.date >= bounds.currentStart && t.date <= bounds.currentEnd);
 
@@ -218,7 +220,9 @@ router.get('/', authenticate, (req, res) => {
   }
 
   // Admin / Owner Dashboard
-  const allTx = db.data.transactions;
+  const shopUsers = db.data.users.filter(u => u.shopId === req.user.shopId);
+  const shopServices = db.data.services.filter(s => s.shopId === req.user.shopId);
+  const allTx = db.data.transactions.filter(t => t.shopId === req.user.shopId);
   const completedTx = allTx.filter(t => t.status === 'completed');
 
   // Current period sales
@@ -248,7 +252,7 @@ router.get('/', authenticate, (req, res) => {
 
   // Level 2: Barber Performance in this period
   const barberAggregates = {};
-  for (const b of db.data.users) {
+  for (const b of shopUsers) {
     if (b.role === 'barber' || b.role === 'admin') {
       barberAggregates[b.id] = {
         id: b.id,
@@ -301,7 +305,7 @@ router.get('/', authenticate, (req, res) => {
 
   // Level 2: Service Performance in this period
   const serviceAggregates = {};
-  for (const s of db.data.services) {
+  for (const s of shopServices) {
     serviceAggregates[s.id] = {
       id: s.id,
       name: s.name,
@@ -330,7 +334,7 @@ router.get('/', authenticate, (req, res) => {
   }
 
   const serviceList = Object.values(serviceAggregates)
-    .filter(s => s.quantity > 0 || db.data.services.some(srv => srv.id === s.id && srv.status === 'active'))
+    .filter(s => s.quantity > 0 || shopServices.some(srv => srv.id === s.id && srv.status === 'active'))
     .map(s => {
       s.sharePct = revenue > 0 ? Number(((s.revenue / revenue) * 100).toFixed(1)) : 0;
       return s;
@@ -373,7 +377,9 @@ router.get('/', authenticate, (req, res) => {
   };
 
   // Level 3: Expenses and Operating Profit
-  const periodExpenses = db.data.expenses.filter(e => e.date >= bounds.currentStart && e.date <= bounds.currentEnd);
+  const periodExpenses = db.data.expenses.filter(
+    e => e.shopId === req.user.shopId && e.date >= bounds.currentStart && e.date <= bounds.currentEnd
+  );
   const totalExpenses = periodExpenses.reduce((sum, e) => sum + e.amount, 0);
   const operatingProfit = revenue - totalExpenses;
   const profitMargin = revenue > 0 ? Number(((operatingProfit / revenue) * 100).toFixed(1)) : 0;

@@ -40,12 +40,13 @@ class ApiService {
   }
 
   // Auth
-  async getSetupStatus(): Promise<{ needsSetup: boolean }> {
-    return this.request<{ needsSetup: boolean }>('/auth/setup-status');
+  async getSetupStatus(): Promise<{ hasShops: boolean; shopCount: number; needsSetup: boolean }> {
+    return this.request<{ hasShops: boolean; shopCount: number; needsSetup: boolean }>('/auth/setup-status');
   }
 
   async setupShop(payload: {
     shopName: string;
+    shopCode?: string;
     ownerName: string;
     username: string;
     pin: string;
@@ -56,6 +57,7 @@ class ApiService {
     token: string;
     user: User;
     offlineVerifier?: { salt: string; hash: string };
+    shop?: { id: string; code: string; name: string; currency: string };
     settings: Settings;
   }> {
     return this.request('/auth/setup-shop', {
@@ -64,11 +66,12 @@ class ApiService {
     });
   }
 
-  async login(payload: { pin: string; userId?: string; username?: string }): Promise<{
+  async login(payload: { pin: string; userId?: string; username?: string; shopCode?: string }): Promise<{
     token: string;
     user: User;
     mustChangePin?: boolean;
     offlineVerifier?: { salt: string; hash: string };
+    shop?: { id: string; code: string; name: string; currency: string };
   }> {
     return this.request('/auth/login', {
       method: 'POST',
@@ -98,12 +101,18 @@ class ApiService {
     });
   }
 
-  async getMe(): Promise<{ user: User }> {
-    return this.request<{ user: User }>('/auth/me');
+  async getMe(): Promise<{ user: User; shop?: { id: string; code: string; name: string; currency: string } }> {
+    return this.request<{ user: User; shop?: { id: string; code: string; name: string; currency: string } }>('/auth/me');
   }
 
-  async getUsers(): Promise<{ users: User[] }> {
-    return this.request<{ users: User[] }>('/auth/users');
+  async getUsers(shopCode?: string): Promise<{
+    users: User[];
+    requiresShopCode?: boolean;
+    shopNotFound?: boolean;
+    shop?: { id: string; code: string; name: string };
+  }> {
+    const qs = shopCode ? `?shopCode=${encodeURIComponent(shopCode)}` : '';
+    return this.request(`/auth/users${qs}`);
   }
 
   // Sales

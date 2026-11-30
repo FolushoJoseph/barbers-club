@@ -1,6 +1,6 @@
 import express from 'express';
 import crypto from 'crypto';
-import { db, getStarterServices } from '../db.js';
+import { db, getStarterServices, slugifyShopCode, getShopById } from '../db.js';
 import { authenticate } from '../middleware/auth.js';
 import {
   verifyPin,
@@ -36,19 +36,17 @@ function checkRateLimit(req, res, next) {
   next();
 }
 
-// Check whether the shop needs first-run owner setup
+// Check whether any shops exist (used for optional onboarding hints; users can always Sign in or Create shop)
 router.get('/setup-status', (req, res) => {
-  res.json({ needsSetup: !Array.isArray(db.data.users) || db.data.users.length === 0 });
+  const shopCount = Array.isArray(db.data.shops) ? db.data.shops.length : 0;
+  res.json({ hasShops: shopCount > 0, shopCount, needsSetup: false });
 });
 
-// First-run shop & owner setup (only available when no users exist)
+// Create a new barbershop + owner account (multi-shop)
 router.post('/setup-shop', (req, res) => {
-  if (Array.isArray(db.data.users) && db.data.users.length > 0) {
-    return res.status(409).json({ error: 'Shop is already set up. Please sign in.' });
-  }
-
   const {
     shopName,
+    shopCode,
     ownerName,
     username,
     pin,
@@ -75,17 +73,40 @@ router.post('/setup-shop', (req, res) => {
     return res.status(400).json({ error: 'PINs do not match' });
   }
 
-  const pinError = validatePin(pin);
-  if (pinError) {
-    return res.status(400).json({ error: pinError });
+  const pinCheck = validatePin(pin);
+  if (!pinCheck.valid) {
+    return res.status(400).json({ error: pinCheck.error });
+  }
+
+  if (!Array.isArray(db.data.shops)) db.data.shops = [];
+  const requestedCode = typeof shopCode === 'string' && shopCode.trim()
+    ? shopCode.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '')
+    : '';
+  if (requestedCode && db.data.shops.some(s => String(s.code).toLowerCase() === requestedCode)) {
+    return res.status(409).json({ error: 'That shop code is already taken. Try another.' });
   }
 
   const now = new Date().toISOString();
-  const starterServices = includeStarterServices ? getStarterServices() : [];
+  const shopId = `shop-${crypto.randomUUID().slice(0, 8)}`;
+  const finalCode = requestedCode || slugifyShopCode(shopName, db.data.shops);
+  const shop = {
+    id: shopId,
+    code: finalCode,
+    name: shopName.trim(),
+    currency: typeof currency === 'string' && currency.trim() ? currency.trim() : '₦',
+    defaultCommissionRate: 40,
+    requireOverrideReason: true,
+    allowBarberVoidRecentMinutes: 15,
+    idleTimeoutMinutes: 5,
+    createdAt: now
+  };
+
+  const starterServices = includeStarterServices ? getStarterServices(shopId) : [];
   const favoriteServiceIds = starterServices.slice(0, 5).map(s => s.id);
 
   const owner = {
     id: `usr-owner-${crypto.randomUUID().slice(0, 8)}`,
+    shopId,
     name: ownerName.trim(),
     username: cleanUsername,
     email: '',
@@ -104,29 +125,19 @@ router.post('/setup-shop', (req, res) => {
     createdAt: now
   };
 
-  db.data.users = [owner];
-  db.data.services = starterServices;
-  db.data.transactions = [];
-  db.data.expenses = [];
-  db.data.auditLogs = [];
-  db.data.settings = {
-    ...(db.data.settings || {}),
-    shopName: shopName.trim(),
-    currency: typeof currency === 'string' && currency.trim() ? currency.trim() : '₦',
-    defaultCommissionRate: 40,
-    requireOverrideReason: true,
-    allowBarberVoidRecentMinutes: 15,
-    idleTimeoutMinutes: 5
-  };
+  db.data.shops.push(shop);
+  db.data.users.push(owner);
+  db.data.services.push(...starterServices);
 
   logAuditEvent(db, {
+    shopId,
     transactionId: owner.id,
     action: 'shop_setup',
     previousValue: null,
-    newValue: { shopName: db.data.settings.shopName, owner: owner.username },
+    newValue: { shopName: shop.name, shopCode: shop.code, owner: owner.username },
     changedBy: owner.name,
     changedById: owner.id,
-    reason: 'Initial shop setup completed'
+    reason: 'New barbershop created'
   });
 
   db.save();
@@ -138,27 +149,47 @@ router.post('/setup-shop', (req, res) => {
     token,
     user: sanitizeUser(owner),
     offlineVerifier,
-    settings: db.data.settings
+    shop,
+    settings: { ...shop, shopName: shop.name, shopCode: shop.code }
   });
 });
 
-// List public non-deactivated users for shared POS Switch User (NEVER expose PINs)
+// List public non-deactivated users for shared POS Switch User (scoped by shopCode or authenticated shop)
 router.get('/users', (req, res) => {
+  const { shopCode } = req.query;
+  const shops = Array.isArray(db.data.shops) ? db.data.shops : [];
+
+  let targetShop = null;
+  if (typeof shopCode === 'string' && shopCode.trim()) {
+    const cleanCode = shopCode.trim().toLowerCase();
+    targetShop = shops.find(s => String(s.code).toLowerCase() === cleanCode);
+    if (!targetShop) {
+      return res.json({ users: [], shopNotFound: true });
+    }
+  } else if (shops.length === 1) {
+    targetShop = shops[0];
+  } else if (shops.length > 1) {
+    return res.json({ users: [], requiresShopCode: true });
+  } else {
+    return res.json({ users: [] });
+  }
+
   const users = db.data.users
-    .filter(u => u.status !== 'inactive')
+    .filter(u => u.shopId === targetShop.id && u.status !== 'inactive')
     .map(u => ({
       id: u.id,
+      shopId: u.shopId,
       name: u.name,
       username: u.username,
       role: u.role,
       status: u.status
     }));
-  res.json({ users });
+  res.json({ users, shop: { id: targetShop.id, code: targetShop.code, name: targetShop.name } });
 });
 
-// Login via username + 6-digit PIN, or userId + 6-digit PIN (shared counter / unlock)
+// Login via username + 6-digit PIN (+ optional shopCode), or userId + 6-digit PIN (shared counter / unlock)
 router.post('/login', checkRateLimit, (req, res) => {
-  const { pin, userId, username } = req.body || {};
+  const { pin, userId, username, shopCode } = req.body || {};
 
   if (!pin || typeof pin !== 'string' || !/^\d{6}$/.test(pin.trim())) {
     return res.status(400).json({ error: 'Enter your 6-digit PIN' });
@@ -170,10 +201,27 @@ router.post('/login', checkRateLimit, (req, res) => {
     user = db.data.users.find(u => u.id === userId);
   } else if (username && typeof username === 'string') {
     const cleanUsername = username.trim().toLowerCase();
-    user = db.data.users.find(
-      u => (u.username && u.username.toLowerCase() === cleanUsername) ||
-           (u.email && u.email.toLowerCase() === cleanUsername)
-    );
+    if (shopCode && typeof shopCode === 'string' && shopCode.trim()) {
+      const cleanCode = shopCode.trim().toLowerCase();
+      const targetShop = (db.data.shops || []).find(s => String(s.code).toLowerCase() === cleanCode);
+      if (!targetShop) {
+        return res.status(401).json({ error: 'Shop code not found' });
+      }
+      user = db.data.users.find(
+        u => u.shopId === targetShop.id &&
+          ((u.username && u.username.toLowerCase() === cleanUsername) ||
+            (u.email && u.email.toLowerCase() === cleanUsername))
+      );
+    } else {
+      const matches = db.data.users.filter(
+        u => (u.username && u.username.toLowerCase() === cleanUsername) ||
+             (u.email && u.email.toLowerCase() === cleanUsername)
+      );
+      if (matches.length > 1) {
+        return res.status(400).json({ error: 'Multiple shops use this username. Enter your shop code.' });
+      }
+      user = matches[0] || null;
+    }
   } else {
     return res.status(400).json({ error: 'Username or staff selection is required' });
   }
@@ -198,6 +246,7 @@ router.post('/login', checkRateLimit, (req, res) => {
       user.status = 'locked';
       user.lockedAt = new Date().toISOString();
       logAuditEvent(db, {
+        shopId: user.shopId,
         transactionId: user.id,
         action: 'login_lockout',
         previousValue: { status: user.mustChangePin ? 'invited' : 'active', failedPinAttempts: MAX_FAILED_ATTEMPTS - 1 },
@@ -221,12 +270,14 @@ router.post('/login', checkRateLimit, (req, res) => {
 
   const token = signToken(user);
   const offlineVerifier = createOfflineVerifier(cleanPin);
+  const shop = getShopById(db, user.shopId);
 
   res.json({
     token,
     user: sanitizeUser(user),
     mustChangePin: Boolean(user.mustChangePin),
-    offlineVerifier
+    offlineVerifier,
+    shop
   });
 });
 
@@ -260,6 +311,7 @@ router.post('/setup-pin', authenticate, (req, res) => {
   user.tokenVersion = (user.tokenVersion || 1) + 1;
 
   logAuditEvent(db, {
+    shopId: user.shopId,
     transactionId: user.id,
     action: 'pin_setup',
     previousValue: { status: 'invited', mustChangePin: true },
@@ -284,7 +336,7 @@ router.post('/setup-pin', authenticate, (req, res) => {
 
 // Get current logged-in user
 router.get('/me', authenticate, (req, res) => {
-  res.json({ user: sanitizeUser(req.user) });
+  res.json({ user: sanitizeUser(req.user), shop: getShopById(db, req.user.shopId) });
 });
 
 // Persist user-specific POS preferences (favourites & last payment method)

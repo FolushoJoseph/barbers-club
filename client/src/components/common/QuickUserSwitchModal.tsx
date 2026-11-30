@@ -13,7 +13,7 @@ interface QuickUserSwitchModalProps {
 }
 
 export const QuickUserSwitchModal: React.FC<QuickUserSwitchModalProps> = ({ isOpen, onClose }) => {
-  const { user: currentUser, switchUser, logout } = useAuth();
+  const { user: currentUser, shopCode, switchUser, logout } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [pin, setPin] = useState('');
@@ -23,14 +23,14 @@ export const QuickUserSwitchModal: React.FC<QuickUserSwitchModalProps> = ({ isOp
 
   useEffect(() => {
     if (isOpen) {
-      api.getUsers()
+      api.getUsers(shopCode || undefined)
         .then(res => setUsers(res.users))
         .catch(() => setError('Could not load staff list'));
       setSelectedUser(null);
       setPin('');
       setError('');
     }
-  }, [isOpen]);
+  }, [isOpen, shopCode]);
 
   const handleCompletePin = async (enteredPin: string) => {
     if (!selectedUser || loading) return;

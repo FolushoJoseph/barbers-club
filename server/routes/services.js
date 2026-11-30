@@ -1,13 +1,14 @@
 import express from 'express';
+import crypto from 'crypto';
 import { db } from '../db.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// List all services
-router.get('/', (req, res) => {
+// List all services for the current shop
+router.get('/', authenticate, (req, res) => {
   const { activeOnly } = req.query;
-  let services = [...db.data.services];
+  let services = db.data.services.filter(s => s.shopId === req.user.shopId);
   if (activeOnly === 'true') {
     services = services.filter(s => s.status === 'active');
   }
@@ -27,12 +28,12 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'Valid non-negative price is required' });
   }
 
-  const existingCount = db.data.services.length;
-  const newId = `srv-${String(existingCount + 1).padStart(2, '0')}`;
+  const newId = `srv-${crypto.randomUUID().slice(0, 8)}`;
   const now = new Date().toISOString();
 
   const newService = {
     id: newId,
+    shopId: req.user.shopId,
     name: name.trim(),
     price: numericPrice,
     category,
@@ -51,7 +52,7 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
 // Edit service details or price (Admin only)
 // Note: Updating price NEVER alters historical transactions
 router.put('/:id', authenticate, requireAdmin, (req, res) => {
-  const srv = db.data.services.find(s => s.id === req.params.id);
+  const srv = db.data.services.find(s => s.id === req.params.id && s.shopId === req.user.shopId);
   if (!srv) {
     return res.status(404).json({ error: 'Service not found' });
   }
@@ -83,7 +84,7 @@ router.put('/:id', authenticate, requireAdmin, (req, res) => {
 
 // Toggle status (activate/deactivate)
 router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
-  const srv = db.data.services.find(s => s.id === req.params.id);
+  const srv = db.data.services.find(s => s.id === req.params.id && s.shopId === req.user.shopId);
   if (!srv) {
     return res.status(404).json({ error: 'Service not found' });
   }

@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import { db } from '../db.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 
@@ -8,7 +9,7 @@ const router = express.Router();
 router.get('/', authenticate, requireAdmin, (req, res) => {
   const { startDate, endDate, category } = req.query;
 
-  let list = [...db.data.expenses];
+  let list = db.data.expenses.filter(e => e.shopId === req.user.shopId);
 
   if (startDate) list = list.filter(e => e.date >= startDate);
   if (endDate) list = list.filter(e => e.date <= endDate);
@@ -37,13 +38,13 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'Valid positive expense amount is required' });
   }
 
-  const existingCount = db.data.expenses.length;
-  const newId = `exp-${String(existingCount + 1).padStart(2, '0')}`;
+  const newId = `exp-${crypto.randomUUID().slice(0, 8)}`;
   const now = new Date();
   const dateStr = date || now.toISOString().split('T')[0];
 
   const newExpense = {
     id: newId,
+    shopId: req.user.shopId,
     title: title.trim(),
     category: category || 'Other',
     amount: numericAmount,
@@ -61,7 +62,7 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
 
 // Edit expense (Admin only)
 router.put('/:id', authenticate, requireAdmin, (req, res) => {
-  const expense = db.data.expenses.find(e => e.id === req.params.id);
+  const expense = db.data.expenses.find(e => e.id === req.params.id && e.shopId === req.user.shopId);
   if (!expense) {
     return res.status(404).json({ error: 'Expense not found' });
   }
@@ -85,7 +86,7 @@ router.put('/:id', authenticate, requireAdmin, (req, res) => {
 
 // Delete expense (Admin only)
 router.delete('/:id', authenticate, requireAdmin, (req, res) => {
-  const index = db.data.expenses.findIndex(e => e.id === req.params.id);
+  const index = db.data.expenses.findIndex(e => e.id === req.params.id && e.shopId === req.user.shopId);
   if (index === -1) {
     return res.status(404).json({ error: 'Expense not found' });
   }

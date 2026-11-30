@@ -15,8 +15,8 @@ function csvCell(val) {
 router.get('/', authenticate, requireAdmin, (req, res) => {
   const { startDate, endDate } = req.query;
 
-  let sales = db.data.transactions.filter(t => t.status === 'completed');
-  let expenses = [...db.data.expenses];
+  let sales = db.data.transactions.filter(t => t.shopId === req.user.shopId && t.status === 'completed');
+  let expenses = db.data.expenses.filter(e => e.shopId === req.user.shopId);
 
   if (startDate) {
     sales = sales.filter(t => t.date >= startDate);
@@ -33,8 +33,9 @@ router.get('/', authenticate, requireAdmin, (req, res) => {
   const avgSale = totalTransactions > 0 ? Math.round(totalRevenue / totalTransactions) : 0;
 
   // 2. Barber Report
+  const shopUsers = db.data.users.filter(u => u.shopId === req.user.shopId);
   const barberMap = {};
-  for (const u of db.data.users) {
+  for (const u of shopUsers) {
     barberMap[u.id] = {
       id: u.id,
       name: u.name,
@@ -73,8 +74,9 @@ router.get('/', authenticate, requireAdmin, (req, res) => {
   }).sort((a, b) => b.revenue - a.revenue);
 
   // 3. Service Report
+  const shopServices = db.data.services.filter(s => s.shopId === req.user.shopId);
   const serviceMap = {};
-  for (const s of db.data.services) {
+  for (const s of shopServices) {
     serviceMap[s.id] = {
       id: s.id,
       name: s.name,
@@ -103,7 +105,7 @@ router.get('/', authenticate, requireAdmin, (req, res) => {
     }
   }
   const serviceReport = Object.values(serviceMap)
-    .filter(s => s.quantitySold > 0 || db.data.services.some(srv => srv.id === s.id && srv.status === 'active'))
+    .filter(s => s.quantitySold > 0 || shopServices.some(srv => srv.id === s.id && srv.status === 'active'))
     .map(s => {
       s.sharePct = totalRevenue > 0 ? Number(((s.revenue / totalRevenue) * 100).toFixed(1)) : 0;
       return s;
@@ -166,8 +168,8 @@ router.get('/', authenticate, requireAdmin, (req, res) => {
 router.get('/export', authenticate, requireAdmin, (req, res) => {
   const { type = 'sales', startDate, endDate } = req.query;
 
-  let sales = db.data.transactions.filter(t => t.status === 'completed');
-  let expenses = [...db.data.expenses];
+  let sales = db.data.transactions.filter(t => t.shopId === req.user.shopId && t.status === 'completed');
+  let expenses = db.data.expenses.filter(e => e.shopId === req.user.shopId);
 
   if (startDate) {
     sales = sales.filter(t => t.date >= startDate);
@@ -198,7 +200,7 @@ router.get('/export', authenticate, requireAdmin, (req, res) => {
   } else if (type === 'barbers') {
     const headers = ['Barber Name', 'Transactions Count', 'Revenue Generated (NGN)', 'Average Sale (NGN)', 'Commission Rate (%)', 'Estimated Earnings (NGN)'];
     const barberMap = {};
-    for (const u of db.data.users) {
+    for (const u of db.data.users.filter(u => u.shopId === req.user.shopId)) {
       barberMap[u.id] = { name: u.name, count: 0, rev: 0, rate: u.commissionRate || 40, type: u.commissionType || 'percentage' };
     }
     for (const t of sales) {
@@ -216,7 +218,7 @@ router.get('/export', authenticate, requireAdmin, (req, res) => {
   } else if (type === 'services') {
     const headers = ['Service Name', 'Standard Price (NGN)', 'Quantity Sold', 'Total Revenue (NGN)'];
     const srvMap = {};
-    for (const s of db.data.services) {
+    for (const s of db.data.services.filter(s => s.shopId === req.user.shopId)) {
       srvMap[s.id] = { name: s.name, price: s.price, qty: 0, rev: 0 };
     }
     for (const t of sales) {

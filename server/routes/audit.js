@@ -8,7 +8,7 @@ const router = express.Router();
 router.get('/', authenticate, requireAdmin, (req, res) => {
   const { transactionId, action, limit = 100 } = req.query;
 
-  let list = [...db.data.auditLogs];
+  let list = db.data.auditLogs.filter(l => l.shopId === req.user.shopId);
 
   if (transactionId) {
     list = list.filter(l => l.transactionId === transactionId);

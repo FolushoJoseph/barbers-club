@@ -6,6 +6,7 @@ const TOKEN_KEY = 'barbers_club_token';
 const TRUSTED_USER_KEY = 'bc_trusted_user';
 const USER_SNAPSHOT_KEY = 'bc_last_user_snapshot';
 const OFFLINE_VERIFIERS_KEY = 'bc_offline_verifiers';
+const LAST_SHOP_CODE_KEY = 'bc_last_shop_code';
 const MAX_LOCAL_ATTEMPTS = 5;
 
 export interface TrustedUserHint {
@@ -57,6 +58,7 @@ function saveOfflineVerifier(userId: string, verifier?: { salt: string; hash: st
 interface AuthContextType {
   user: User | null;
   trustedUser: TrustedUserHint | null;
+  shopCode: string;
   needsSetup: boolean;
   loading: boolean;
   isAdmin: boolean;
@@ -67,6 +69,7 @@ interface AuthContextType {
   setIdleTimeoutMinutes: (mins: number) => void;
   setupShop: (payload: {
     shopName: string;
+    shopCode?: string;
     ownerName: string;
     username: string;
     pin: string;
@@ -74,7 +77,7 @@ interface AuthContextType {
     currency?: string;
     includeStarterServices?: boolean;
   }) => Promise<void>;
-  login: (payload: { pin: string; userId?: string; username?: string }) => Promise<void>;
+  login: (payload: { pin: string; userId?: string; username?: string; shopCode?: string }) => Promise<void>;
   switchUser: (userId: string, pin: string) => Promise<void>;
   setupPermanentPin: (newPin: string, confirmPin: string) => Promise<void>;
   unlockWithPin: (pin: string) => Promise<void>;
@@ -97,15 +100,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null;
     }
   });
+  const [shopCode, setShopCode] = useState<string>(() => {
+    try {
+      return localStorage.getItem(LAST_SHOP_CODE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
   const [needsSetup, setNeedsSetup] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [idleTimeoutMinutes, setIdleTimeoutMinutes] = useState<number>(5);
   const idleTimerRef = useRef<number | null>(null);
 
-  const persistSessionUser = (nextUser: User, token?: string, verifier?: { salt: string; hash: string }) => {
+  const persistSessionUser = (
+    nextUser: User,
+    token?: string,
+    verifier?: { salt: string; hash: string },
+    shop?: { id: string; code: string; name: string }
+  ) => {
     if (token) {
       localStorage.setItem(TOKEN_KEY, token);
+    }
+    if (shop?.code) {
+      localStorage.setItem(LAST_SHOP_CODE_KEY, shop.code);
+      setShopCode(shop.code);
     }
     const hint: TrustedUserHint = {
       id: nextUser.id,
@@ -123,24 +142,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const initAuth = async () => {
-      try {
-        const status = await api.getSetupStatus();
-        if (status.needsSetup) {
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(TRUSTED_USER_KEY);
-          localStorage.removeItem(USER_SNAPSHOT_KEY);
-          localStorage.removeItem(OFFLINE_VERIFIERS_KEY);
-          setTrustedUser(null);
-          setUser(null);
-          setNeedsSetup(true);
-          setLoading(false);
-          return;
-        }
-        setNeedsSetup(false);
-      } catch {
-        // Offline or server unreachable; fall through to token/offline check
-      }
-
       const token = localStorage.getItem(TOKEN_KEY);
       if (!token) {
         setLoading(false);
@@ -148,8 +149,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       try {
-        const { user: me } = await api.getMe();
-        persistSessionUser(me);
+        const { user: me, shop } = await api.getMe();
+        persistSessionUser(me, undefined, undefined, shop);
       } catch (err: any) {
         // If offline and we have a known user snapshot + verifier, boot into lock screen
         if (!navigator.onLine) {
@@ -221,6 +222,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setupShop = async (payload: {
     shopName: string;
+    shopCode?: string;
     ownerName: string;
     username: string;
     pin: string;
@@ -230,10 +232,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }) => {
     const res = await api.setupShop(payload);
     setNeedsSetup(false);
-    persistSessionUser(res.user, res.token, res.offlineVerifier);
+    persistSessionUser(res.user, res.token, res.offlineVerifier, res.shop);
   };
 
-  const login = async (payload: { pin: string; userId?: string; username?: string }) => {
+  const login = async (payload: { pin: string; userId?: string; username?: string; shopCode?: string }) => {
     // Support offline login for known users on a known device
     if (!navigator.onLine) {
       const targetId = payload.userId || (trustedUser?.username === payload.username?.trim().toLowerCase() ? trustedUser?.id : undefined);
@@ -275,7 +277,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const res = await api.login(payload);
-    persistSessionUser(res.user, res.token, res.offlineVerifier);
+    persistSessionUser(res.user, res.token, res.offlineVerifier, res.shop);
   };
 
   const switchUser = async (userId: string, pin: string) => {
@@ -340,6 +342,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         trustedUser,
+        shopCode,
         needsSetup,
         loading,
         isAdmin,

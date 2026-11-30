@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { api } from '../../services/api';
 import { User } from '../../types';
 import { PinPad } from './PinPad';
@@ -8,7 +9,48 @@ import { ArrowLeft, Lock, Scissors, Shield, Users } from 'lucide-react';
 
 type LoginMode = 'trusted' | 'username' | 'staff-list';
 
-export const ShopSetupScreen: React.FC = () => {
+export const BrandLogoMark: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => {
+  const { theme } = useTheme();
+  return (
+    <img
+      src={theme === 'dark' ? '/logo/icon-light.svg' : '/logo/icon-dark.svg'}
+      alt="Barber's Club"
+      className={`${className} mx-auto object-contain select-none`}
+    />
+  );
+};
+
+const AuthModeTabs: React.FC<{
+  active: 'signin' | 'create-shop';
+  onChange: (next: 'signin' | 'create-shop') => void;
+}> = ({ active, onChange }) => (
+  <div className="grid grid-cols-2 p-1 rounded-[var(--radius-md)] bg-page border border-border-subtle">
+    <button
+      type="button"
+      onClick={() => onChange('signin')}
+      className={`min-h-[36px] text-xs font-semibold rounded-[calc(var(--radius-md)-2px)] transition-colors ${
+        active === 'signin'
+          ? 'bg-action-primary text-action-primary-text shadow-xs'
+          : 'text-secondary hover:text-primary'
+      }`}
+    >
+      Sign in
+    </button>
+    <button
+      type="button"
+      onClick={() => onChange('create-shop')}
+      className={`min-h-[36px] text-xs font-semibold rounded-[calc(var(--radius-md)-2px)] transition-colors ${
+        active === 'create-shop'
+          ? 'bg-action-primary text-action-primary-text shadow-xs'
+          : 'text-secondary hover:text-primary'
+      }`}
+    >
+      Create shop
+    </button>
+  </div>
+);
+
+export const ShopSetupScreen: React.FC<{ onSwitchToSignIn?: () => void }> = ({ onSwitchToSignIn }) => {
   const { setupShop } = useAuth();
   const [shopName, setShopName] = useState('');
   const [ownerName, setOwnerName] = useState('');
@@ -74,15 +116,17 @@ export const ShopSetupScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-page text-primary flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-surface border border-border-subtle rounded-[var(--radius-lg)] shadow-[var(--elevation-raised)] p-6 space-y-5">
-        <div className="text-center space-y-1.5">
-          <div className="w-11 h-11 rounded-[var(--radius-md)] bg-action-primary text-action-primary-text font-bold text-base flex items-center justify-center mx-auto">
-            <Scissors size={20} />
-          </div>
-          <h1 className="bc-title-lg text-primary">Set up your barbershop</h1>
+        <div className="text-center space-y-2">
+          <BrandLogoMark className="w-11 h-11" />
+          <h1 className="bc-title-lg text-primary">Create your barbershop</h1>
           <p className="text-xs text-muted">
-            Create your owner account to start fresh. You can add barbers and customize services right after.
+            Start fresh with your own shop workspace. You can add barbers and customize services right after.
           </p>
         </div>
+
+        {onSwitchToSignIn && (
+          <AuthModeTabs active="create-shop" onChange={next => next === 'signin' && onSwitchToSignIn()} />
+        )}
 
         {error && <Alert variant="danger" message={error} />}
 
@@ -169,23 +213,45 @@ export const ShopSetupScreen: React.FC = () => {
 };
 
 export const LoginScreen: React.FC = () => {
-  const { trustedUser, login, clearTrustedUser } = useAuth();
+  const { trustedUser, shopCode: savedShopCode, login, clearTrustedUser } = useAuth();
+  const [authView, setAuthView] = useState<'signin' | 'create-shop'>('signin');
   const [mode, setMode] = useState<LoginMode>(trustedUser ? 'trusted' : 'username');
+  const [shopCode, setShopCode] = useState(savedShopCode || '');
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   const [staffList, setStaffList] = useState<User[]>([]);
+  const [requiresShopCode, setRequiresShopCode] = useState(false);
   const [selectedStaff, setSelectedStaff] = useState<User | null>(null);
   const [error, setError] = useState('');
   const [shake, setShake] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (mode === 'staff-list' && staffList.length === 0) {
-      api.getUsers()
-        .then(res => setStaffList(res.users))
-        .catch(() => setError('Could not load staff list. Check your connection.'));
+  const loadStaffList = async (codeOverride?: string) => {
+    setError('');
+    try {
+      const res = await api.getUsers((codeOverride ?? shopCode).trim() || undefined);
+      if (res.shopNotFound) {
+        setStaffList([]);
+        setRequiresShopCode(true);
+        setError('Shop code not found. Check the code and try again.');
+        return;
+      }
+      setRequiresShopCode(Boolean(res.requiresShopCode));
+      setStaffList(res.users);
+    } catch {
+      setError('Could not load staff list. Check your connection.');
     }
-  }, [mode, staffList.length]);
+  };
+
+  useEffect(() => {
+    if (mode === 'staff-list' && staffList.length === 0 && !requiresShopCode) {
+      loadStaffList();
+    }
+  }, [mode]);
+
+  if (authView === 'create-shop') {
+    return <ShopSetupScreen onSwitchToSignIn={() => setAuthView('signin')} />;
+  }
 
   const triggerError = (msg: string) => {
     setError(msg);
@@ -209,7 +275,11 @@ export const LoginScreen: React.FC = () => {
       } else if (mode === 'staff-list' && selectedStaff) {
         await login({ userId: selectedStaff.id, pin: enteredPin });
       } else {
-        await login({ username: username.trim().toLowerCase(), pin: enteredPin });
+        await login({
+          username: username.trim().toLowerCase(),
+          shopCode: shopCode.trim().toLowerCase() || undefined,
+          pin: enteredPin
+        });
       }
     } catch (err: any) {
       triggerError(err.message || 'Wrong username or PIN');
@@ -221,11 +291,9 @@ export const LoginScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-page text-primary flex items-center justify-center p-4">
       <div className="w-full max-w-sm bg-surface border border-border-subtle rounded-[var(--radius-lg)] shadow-[var(--elevation-raised)] p-6 space-y-5">
-        {/* Brand Header */}
-        <div className="text-center space-y-1.5">
-          <div className="w-11 h-11 rounded-[var(--radius-md)] bg-action-primary text-action-primary-text font-bold text-base flex items-center justify-center mx-auto">
-            BC
-          </div>
+        {/* Brand Header (singular logo mark) */}
+        <div className="text-center space-y-2">
+          <BrandLogoMark className="w-11 h-11" />
           <h1 className="bc-title-lg text-primary">Barber&apos;s Club</h1>
           <p className="text-xs text-muted">
             {mode === 'trusted' && trustedUser
@@ -237,6 +305,8 @@ export const LoginScreen: React.FC = () => {
               : 'Sign in with your username and 6-digit PIN'}
           </p>
         </div>
+
+        <AuthModeTabs active="signin" onChange={next => next === 'create-shop' && setAuthView('create-shop')} />
 
         {error && <Alert variant="danger" message={error} />}
 
@@ -296,6 +366,19 @@ export const LoginScreen: React.FC = () => {
         {mode === 'username' && (
           <div className="space-y-4">
             <Input
+              label="Shop code (optional if username is unique)"
+              type="text"
+              autoCapitalize="none"
+              autoCorrect="off"
+              placeholder="e.g. royal-cuts"
+              value={shopCode}
+              onChange={e => {
+                setShopCode(e.target.value);
+                if (error) setError('');
+              }}
+            />
+
+            <Input
               label="Username"
               type="text"
               autoCapitalize="none"
@@ -344,6 +427,29 @@ export const LoginScreen: React.FC = () => {
         {/* MODE 3: Shared Shop Counter Staff List */}
         {mode === 'staff-list' && !selectedStaff && (
           <div className="space-y-3">
+            {requiresShopCode && (
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Input
+                    label="Shop code"
+                    type="text"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    placeholder="e.g. royal-cuts"
+                    value={shopCode}
+                    onChange={e => setShopCode(e.target.value)}
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => loadStaffList(shopCode)}
+                >
+                  Load
+                </Button>
+              </div>
+            )}
+
             <div className="space-y-2 max-h-72 overflow-y-auto">
               {staffList.map(u => (
                 <button
