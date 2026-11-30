@@ -18,14 +18,14 @@ export const PinPad: React.FC<PinPadProps> = ({
   disabled = false,
   error = false,
   autoFocusKeyboard = true,
-  label = 'Enter 6-digit PIN'
+  label = 'Enter 4-digit PIN'
 }) => {
   const submittedRef = useRef<string>('');
 
   useEffect(() => {
-    if (value.length < 6) {
+    if (value.length < 4) {
       submittedRef.current = '';
-    } else if (value.length === 6 && onComplete && submittedRef.current !== value && !disabled) {
+    } else if (value.length === 4 && onComplete && submittedRef.current !== value && !disabled) {
       submittedRef.current = value;
       onComplete(value);
     }
@@ -40,7 +40,7 @@ export const PinPad: React.FC<PinPadProps> = ({
       }
       if (/^\d$/.test(e.key)) {
         e.preventDefault();
-        if (value.length < 6) {
+        if (value.length < 4) {
           onChange(value + e.key);
         }
       } else if (e.key === 'Backspace') {
@@ -55,7 +55,7 @@ export const PinPad: React.FC<PinPadProps> = ({
   }, [value, onChange, disabled, autoFocusKeyboard]);
 
   const handleDigit = (digit: string) => {
-    if (disabled || value.length >= 6) return;
+    if (disabled || value.length >= 4) return;
     onChange(value + digit);
   };
 
@@ -73,14 +73,14 @@ export const PinPad: React.FC<PinPadProps> = ({
 
   return (
     <div className="space-y-4 select-none" aria-label={label}>
-      {/* 6 PIN Dots */}
+      {/* 4 PIN Dots */}
       <div
         className={`flex items-center justify-center gap-3 py-2 ${error ? 'animate-shake' : ''}`}
         role="status"
         aria-live="polite"
-        aria-label={`${value.length} of 6 digits entered`}
+        aria-label={`${value.length} of 4 digits entered`}
       >
-        {[0, 1, 2, 3, 4, 5].map(idx => {
+        {[0, 1, 2, 3].map(idx => {
           const filled = idx < value.length;
           return (
             <span

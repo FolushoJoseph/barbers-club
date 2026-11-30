@@ -79,6 +79,18 @@ class ApiService {
     });
   }
 
+  async switchUserAsAdmin(userId: string): Promise<{
+    token: string;
+    user: User;
+    mustChangePin?: boolean;
+    shop?: { id: string; code: string; name: string; currency: string };
+  }> {
+    return this.request('/auth/switch-user', {
+      method: 'POST',
+      body: JSON.stringify({ userId })
+    });
+  }
+
   async setupPin(newPin: string, confirmPin: string): Promise<{
     token: string;
     user: User;
@@ -88,6 +100,18 @@ class ApiService {
     return this.request('/auth/setup-pin', {
       method: 'POST',
       body: JSON.stringify({ newPin, confirmPin })
+    });
+  }
+
+  async changePin(newPin: string, confirmPin: string, currentPin?: string): Promise<{
+    token: string;
+    user: User;
+    offlineVerifier?: { salt: string; hash: string };
+    message: string;
+  }> {
+    return this.request('/auth/change-pin', {
+      method: 'POST',
+      body: JSON.stringify({ currentPin, newPin, confirmPin })
     });
   }
 

@@ -7,6 +7,7 @@ const TRUSTED_USER_KEY = 'bc_trusted_user';
 const USER_SNAPSHOT_KEY = 'bc_last_user_snapshot';
 const OFFLINE_VERIFIERS_KEY = 'bc_offline_verifiers';
 const LAST_SHOP_CODE_KEY = 'bc_last_shop_code';
+const SESSION_PIN_KEY = 'bc_session_pin';
 const MAX_LOCAL_ATTEMPTS = 5;
 
 export interface TrustedUserHint {
@@ -59,6 +60,7 @@ interface AuthContextType {
   user: User | null;
   trustedUser: TrustedUserHint | null;
   shopCode: string;
+  sessionPin: string;
   needsSetup: boolean;
   loading: boolean;
   isAdmin: boolean;
@@ -78,8 +80,9 @@ interface AuthContextType {
     includeStarterServices?: boolean;
   }) => Promise<void>;
   login: (payload: { pin: string; userId?: string; username?: string; shopCode?: string }) => Promise<void>;
-  switchUser: (userId: string, pin: string) => Promise<void>;
+  switchUser: (userId: string, pin?: string) => Promise<void>;
   setupPermanentPin: (newPin: string, confirmPin: string) => Promise<void>;
+  changePin: (newPin: string, confirmPin: string, currentPin?: string) => Promise<void>;
   unlockWithPin: (pin: string) => Promise<void>;
   lockScreen: () => void;
   logout: () => void;
@@ -107,11 +110,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return '';
     }
   });
+  const [sessionPin, setSessionPin] = useState<string>(() => {
+    try {
+      return sessionStorage.getItem(SESSION_PIN_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
   const [needsSetup, setNeedsSetup] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [isLocked, setIsLocked] = useState<boolean>(false);
-  const [idleTimeoutMinutes, setIdleTimeoutMinutes] = useState<number>(5);
-  const idleTimerRef = useRef<number | null>(null);
+  const [idleTimeoutMinutes, setIdleTimeoutMinutes] = useState<number>(0);
 
   const persistSessionUser = (
     nextUser: User,
@@ -180,45 +189,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     initAuth();
   }, []);
 
-  // Load idle timeout from settings once authenticated
-  useEffect(() => {
-    if (!user) return;
-    api.getSettings()
-      .then(res => {
-        if (typeof res?.settings?.idleTimeoutMinutes === 'number') {
-          setIdleTimeoutMinutes(res.settings.idleTimeoutMinutes);
-        }
-      })
-      .catch(() => {});
-  }, [user?.id]);
-
-  // Idle lock timer (preserves MainApp + open POS ticket in memory)
-  const resetIdleTimer = useCallback(() => {
-    if (idleTimerRef.current) {
-      window.clearTimeout(idleTimerRef.current);
-      idleTimerRef.current = null;
-    }
-    if (!user || isLocked || user.mustChangePin || idleTimeoutMinutes <= 0) {
-      return;
-    }
-    idleTimerRef.current = window.setTimeout(() => {
-      setIsLocked(true);
-    }, idleTimeoutMinutes * 60_000);
-  }, [user, isLocked, idleTimeoutMinutes]);
-
-  useEffect(() => {
-    resetIdleTimer();
-    if (!user || isLocked || idleTimeoutMinutes <= 0) return;
-
-    const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
-    const handleActivity = () => resetIdleTimer();
-    events.forEach(ev => window.addEventListener(ev, handleActivity, { passive: true }));
-
-    return () => {
-      events.forEach(ev => window.removeEventListener(ev, handleActivity));
-      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
-    };
-  }, [resetIdleTimer, user, isLocked, idleTimeoutMinutes]);
+  // Idle screen lock disabled — users stay signed in until explicit logout or JWT expiration
 
   const setupShop = async (payload: {
     shopName: string;
@@ -232,6 +203,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }) => {
     const res = await api.setupShop(payload);
     setNeedsSetup(false);
+    sessionStorage.setItem(SESSION_PIN_KEY, payload.pin);
+    setSessionPin(payload.pin);
     persistSessionUser(res.user, res.token, res.offlineVerifier, res.shop);
   };
 
@@ -251,7 +224,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error('Too many failed attempts. Ask the owner to unlock.');
       }
       const candidateHash = await sha256Hex(`${entry.salt}:${payload.pin}`);
-      const allowAnyOfflinePin = import.meta.env.DEV && /^\d{6}$/.test(payload.pin);
+      const allowAnyOfflinePin = import.meta.env.DEV && /^\d{4}$/.test(payload.pin);
       if (!allowAnyOfflinePin && candidateHash !== entry.hash) {
         entry.failedAttempts = (entry.failedAttempts || 0) + 1;
         if (entry.failedAttempts >= MAX_LOCAL_ATTEMPTS) {
@@ -277,15 +250,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const res = await api.login(payload);
+    sessionStorage.setItem(SESSION_PIN_KEY, payload.pin);
+    setSessionPin(payload.pin);
     persistSessionUser(res.user, res.token, res.offlineVerifier, res.shop);
   };
 
-  const switchUser = async (userId: string, pin: string) => {
+  const switchUser = async (userId: string, pin?: string) => {
+    if (user?.role === 'admin' && !pin) {
+      const res = await api.switchUserAsAdmin(userId);
+      sessionStorage.removeItem(SESSION_PIN_KEY);
+      setSessionPin('');
+      persistSessionUser(res.user, res.token, undefined, res.shop);
+      return;
+    }
+    if (!pin) {
+      throw new Error('PIN is required to switch user');
+    }
     await login({ userId, pin });
   };
 
   const setupPermanentPin = async (newPin: string, confirmPin: string) => {
     const res = await api.setupPin(newPin, confirmPin);
+    sessionStorage.setItem(SESSION_PIN_KEY, newPin);
+    setSessionPin(newPin);
+    persistSessionUser(res.user, res.token, res.offlineVerifier);
+  };
+
+  const changePin = async (newPin: string, confirmPin: string, currentPin?: string) => {
+    const res = await api.changePin(newPin, confirmPin, currentPin);
+    sessionStorage.setItem(SESSION_PIN_KEY, newPin);
+    setSessionPin(newPin);
     persistSessionUser(res.user, res.token, res.offlineVerifier);
   };
 
@@ -305,6 +299,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(SESSION_PIN_KEY);
+    setSessionPin('');
     setUser(null);
     setIsLocked(false);
   };
@@ -343,6 +339,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         trustedUser,
         shopCode,
+        sessionPin,
         needsSetup,
         loading,
         isAdmin,
@@ -355,6 +352,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         switchUser,
         setupPermanentPin,
+        changePin,
         unlockWithPin,
         lockScreen,
         logout,

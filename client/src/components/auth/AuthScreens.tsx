@@ -86,8 +86,8 @@ export const ShopSetupScreen: React.FC<{ onSwitchToSignIn?: () => void }> = ({ o
       setError('Choose a username');
       return;
     }
-    if (!/^\d{6}$/.test(pin)) {
-      setError('PIN must be 6 digits');
+    if (!/^\d{4}$/.test(pin)) {
+      setError('PIN must be 4 digits');
       return;
     }
     if (pin !== confirmPin) {
@@ -165,23 +165,23 @@ export const ShopSetupScreen: React.FC<{ onSwitchToSignIn?: () => void }> = ({ o
 
           <div className="grid grid-cols-2 gap-2.5">
             <Input
-              label="6-digit PIN"
+              label="4-digit PIN"
               type="password"
               inputMode="numeric"
-              maxLength={6}
-              placeholder="••••••"
+              maxLength={4}
+              placeholder="••••"
               value={pin}
-              onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
               autoComplete="new-password"
             />
             <Input
               label="Confirm PIN"
               type="password"
               inputMode="numeric"
-              maxLength={6}
-              placeholder="••••••"
+              maxLength={4}
+              placeholder="••••"
               value={confirmPin}
-              onChange={e => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={e => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
               autoComplete="new-password"
             />
           </div>
@@ -297,12 +297,12 @@ export const LoginScreen: React.FC = () => {
           <h1 className="bc-title-lg text-primary">Barber&apos;s Club</h1>
           <p className="text-xs text-muted">
             {mode === 'trusted' && trustedUser
-              ? 'Enter your 6-digit PIN to continue'
+              ? 'Enter your 4-digit PIN to continue'
               : mode === 'staff-list'
               ? selectedStaff
                 ? `Signing in as ${selectedStaff.name}`
                 : 'Select your name to sign in'
-              : 'Sign in with your username and 6-digit PIN'}
+              : 'Sign in with your username and 4-digit PIN'}
           </p>
         </div>
 
@@ -394,7 +394,7 @@ export const LoginScreen: React.FC = () => {
 
             <div>
               <span className="text-xs font-semibold text-secondary block mb-1 text-center">
-                6-digit PIN
+                4-digit PIN
               </span>
               <PinPad
                 value={pin}
@@ -542,7 +542,7 @@ export const FirstLoginPinSetupScreen: React.FC = () => {
 
   const handleFirstComplete = (pin: string) => {
     setError('');
-    if (/^(\d)\1{5}$/.test(pin)) {
+    if (/^(\d)\1{3}$/.test(pin)) {
       setFirstPin('');
       triggerError('PIN cannot be all identical digits');
       return;
@@ -565,7 +565,7 @@ export const FirstLoginPinSetupScreen: React.FC = () => {
       setStep('create');
       setFirstPin('');
       setConfirmPin('');
-      triggerError(err.message || 'Could not save PIN. Choose a stronger 6-digit PIN.');
+      triggerError(err.message || 'Could not save PIN. Choose a stronger 4-digit PIN.');
     } finally {
       setSubmitting(false);
     }
@@ -583,8 +583,8 @@ export const FirstLoginPinSetupScreen: React.FC = () => {
           </h1>
           <p className="text-xs text-muted">
             {step === 'create'
-              ? `Hi ${user?.name || 'there'}, replace your temporary PIN with a personal 6-digit PIN.`
-              : 'Enter the same 6-digit PIN again to activate your account.'}
+              ? `Hi ${user?.name || 'there'}, replace your temporary PIN with a personal 4-digit PIN.`
+              : 'Enter the same 4-digit PIN again to activate your account.'}
           </p>
         </div>
 
@@ -679,7 +679,7 @@ export const IdleLockScreen: React.FC<IdleLockScreenProps> = ({ onOpenSwitchUser
             {user?.name?.charAt(0) || 'U'}
           </div>
           <h2 className="bc-title-md text-primary">{user?.name || 'Staff'}</h2>
-          <p className="text-xs text-muted">Enter your 6-digit PIN to unlock</p>
+          <p className="text-xs text-muted">Enter your 4-digit PIN to unlock</p>
         </div>
 
         {error && <Alert variant="danger" message={error} />}

@@ -57,8 +57,10 @@ export const QuickUserSwitchModal: React.FC<QuickUserSwitchModalProps> = ({ isOp
       subtitle={
         selectedUser
           ? selectedUser.role === 'admin'
-            ? 'Owner authentication required — enter 6-digit PIN'
-            : 'Enter your 6-digit PIN'
+            ? 'Owner authentication required — enter 4-digit PIN'
+            : 'Enter your 4-digit PIN'
+          : currentUser?.role === 'admin'
+          ? 'Select any staff member to switch directly'
           : 'Select your name to switch active account'
       }
       maxWidth="md"
@@ -78,7 +80,24 @@ export const QuickUserSwitchModal: React.FC<QuickUserSwitchModalProps> = ({ isOp
                     key={u.id}
                     type="button"
                     disabled={loading || isLocked}
-                    onClick={() => {
+                    onClick={async () => {
+                      if (isCurrent) {
+                        onClose();
+                        return;
+                      }
+                      if (currentUser?.role === 'admin') {
+                        setLoading(true);
+                        setError('');
+                        try {
+                          await switchUser(u.id);
+                          onClose();
+                        } catch (err: any) {
+                          setError(err.message || 'Could not switch user');
+                        } finally {
+                          setLoading(false);
+                        }
+                        return;
+                      }
                       setSelectedUser(u);
                       setPin('');
                       setError('');

@@ -25,6 +25,8 @@ export const Dialog: React.FC<DialogProps> = ({
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -32,10 +34,15 @@ export const Dialog: React.FC<DialogProps> = ({
     triggerRef.current = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
 
-    // Focus first focusable element inside dialog
+    // Focus autofocus element if present, otherwise first focusable element inside dialog
     const focusTimer = window.setTimeout(() => {
       const container = dialogRef.current;
       if (!container) return;
+      const autoFocusTarget = container.querySelector<HTMLElement>('[autofocus]');
+      if (autoFocusTarget) {
+        autoFocusTarget.focus();
+        return;
+      }
       const focusables = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
       if (focusables.length > 0) {
         focusables[0].focus();
@@ -47,7 +54,7 @@ export const Dialog: React.FC<DialogProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -80,7 +87,7 @@ export const Dialog: React.FC<DialogProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       triggerRef.current?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

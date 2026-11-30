@@ -6,23 +6,23 @@ const JWT_SECRET = process.env.JWT_SECRET || 'barbers-club-jwt-secret-2026';
 const JWT_EXPIRES_IN = '7d';
 
 const WEAK_SEQUENCES = [
-  '012345', '123456', '234567', '345678', '456789',
-  '987654', '876543', '765432', '654321', '543210',
-  '123123', '112233', '121212', '696969', '258000'
+  '0123', '1234', '2345', '3456', '4567', '5678', '6789',
+  '9876', '8765', '7654', '6543', '5432', '4321', '3210',
+  '1122', '1212', '6969', '2580'
 ];
 
 export function validatePin(pin) {
-  if (typeof pin !== 'string' || !/^\d{6}$/.test(pin)) {
-    return { valid: false, error: 'PIN must be exactly 6 digits' };
+  if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) {
+    return { valid: false, error: 'PIN must be exactly 4 digits' };
   }
-  if (/^(\d)\1{5}$/.test(pin)) {
-    return { valid: false, error: 'PIN cannot be all identical digits (e.g. 000000)' };
+  if (/^(\d)\1{3}$/.test(pin)) {
+    return { valid: false, error: 'PIN cannot be all identical digits (e.g. 0000)' };
   }
   if (WEAK_SEQUENCES.includes(pin)) {
-    return { valid: false, error: 'PIN is too predictable. Choose a stronger 6-digit PIN.' };
+    return { valid: false, error: 'PIN is too predictable. Choose a stronger 4-digit PIN.' };
   }
-  // Check 2-digit repeating pattern like 121212 or 454545
-  if (/^(\d\d)\1\1$/.test(pin)) {
+  // Check 2-digit repeating pattern like 1212 or 4545
+  if (/^(\d\d)\1$/.test(pin)) {
     return { valid: false, error: 'PIN cannot be a repeating 2-digit pattern' };
   }
   return { valid: true };
@@ -30,13 +30,13 @@ export function validatePin(pin) {
 
 export function generateTempPin() {
   for (let i = 0; i < 100; i++) {
-    const num = crypto.randomInt(100000, 999999);
+    const num = crypto.randomInt(1000, 9999);
     const candidate = String(num);
     if (validatePin(candidate).valid) {
       return candidate;
     }
   }
-  return '482913';
+  return '4829';
 }
 
 export function hashPin(pin) {

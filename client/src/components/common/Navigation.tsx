@@ -17,10 +17,12 @@ import {
   Moon,
   Sun,
   UserCheck,
+  User as UserIcon,
   RefreshCw,
   ChevronDown
 } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { UserProfileModal } from './UserProfileModal';
 
 export type NavTab = NavArea;
 
@@ -50,6 +52,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   const { isOnline, queuedSales, syncQueue, isSyncing } = useOffline();
   const { isMobile, isTablet, isDesktop } = useDeviceSimulator();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const role = user?.role || 'barber';
@@ -150,7 +153,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           </div>
 
           {/* Bottom User Card (Section 7.2) */}
-          <div className="space-y-2 pt-3 border-t border-border-subtle">
+          <div className="space-y-2 pt-3 border-t border-border-subtle relative" ref={menuRef}>
             {queuedSales.length > 0 && (
               <Button
                 variant="secondary"
@@ -164,7 +167,9 @@ export const Navigation: React.FC<NavigationProps> = ({
             )}
             <button
               type="button"
-              onClick={onOpenUserSwitch}
+              onClick={() => setShowProfileMenu(prev => !prev)}
+              aria-expanded={showProfileMenu}
+              aria-haspopup="menu"
               className="w-full min-h-[44px] flex items-center justify-between gap-2 p-2.5 rounded-[var(--radius-lg)] bg-page border border-border-subtle hover:bg-surface-hover text-left transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -180,8 +185,42 @@ export const Navigation: React.FC<NavigationProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-semibold text-accent-text shrink-0">Switch</span>
+              <ChevronDown size={16} className="text-muted shrink-0" aria-hidden="true" />
             </button>
+
+            {showProfileMenu && (
+              <div
+                role="menu"
+                className="absolute left-0 right-0 bottom-full mb-2 bg-elevated border border-border-subtle rounded-[var(--radius-lg)] shadow-[var(--elevation-raised)] p-1.5 z-[var(--z-overlay)] space-y-1"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    setShowProfileModal(true);
+                  }}
+                  className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
+                >
+                  <UserIcon size={18} aria-hidden="true" />
+                  <span>User Profile</span>
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setShowProfileMenu(false);
+                      onOpenUserSwitch();
+                    }}
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
+                  >
+                    <UserCheck size={18} aria-hidden="true" />
+                    <span>Switch User</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </aside>
       )}
@@ -224,7 +263,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             </nav>
           </div>
 
-          <div className="flex flex-col items-center gap-2 pt-2 border-t border-border-subtle w-full">
+          <div className="flex flex-col items-center gap-2 pt-2 border-t border-border-subtle w-full relative" ref={menuRef}>
             <Button
               variant="ghost"
               size="icon"
@@ -236,12 +275,48 @@ export const Navigation: React.FC<NavigationProps> = ({
             <Button
               variant="secondary"
               size="icon"
-              onClick={onOpenUserSwitch}
-              aria-label={`Signed in as ${user?.name || 'Staff'}. Switch user`}
+              onClick={() => setShowProfileMenu(prev => !prev)}
+              aria-expanded={showProfileMenu}
+              aria-haspopup="menu"
+              aria-label={`Signed in as ${user?.name || 'Staff'}. Open user menu`}
               title={`Signed in as ${user?.name || 'Staff'}`}
             >
               <span className="text-sm font-bold">{user?.name?.charAt(0) || 'U'}</span>
             </Button>
+
+            {showProfileMenu && (
+              <div
+                role="menu"
+                className="absolute left-full bottom-0 ml-2 w-52 bg-elevated border border-border-subtle rounded-[var(--radius-lg)] shadow-[var(--elevation-raised)] p-1.5 z-[var(--z-overlay)] space-y-1"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    setShowProfileModal(true);
+                  }}
+                  className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
+                >
+                  <UserIcon size={18} aria-hidden="true" />
+                  <span>User Profile</span>
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setShowProfileMenu(false);
+                      onOpenUserSwitch();
+                    }}
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
+                  >
+                    <UserCheck size={18} aria-hidden="true" />
+                    <span>Switch User</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </aside>
       )}
@@ -289,32 +364,32 @@ export const Navigation: React.FC<NavigationProps> = ({
                 role="menu"
                 className="absolute right-0 top-full mt-2 w-52 bg-elevated border border-border-subtle rounded-[var(--radius-lg)] shadow-[var(--elevation-raised)] p-1.5 z-[var(--z-overlay)] space-y-1"
               >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    setShowProfileModal(true);
+                  }}
+                  className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
+                >
+                  <UserIcon size={18} aria-hidden="true" />
+                  <span>User Profile</span>
+                </button>
                 {isAdmin && (
                   <button
                     type="button"
                     role="menuitem"
                     onClick={() => {
-                      onSelectArea('shop');
                       setShowProfileMenu(false);
+                      onOpenUserSwitch();
                     }}
                     className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
                   >
-                    <Store size={18} aria-hidden="true" />
-                    <span>Shop</span>
+                    <UserCheck size={18} aria-hidden="true" />
+                    <span>Switch User</span>
                   </button>
                 )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    onOpenUserSwitch();
-                    setShowProfileMenu(false);
-                  }}
-                  className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
-                >
-                  <UserCheck size={18} aria-hidden="true" />
-                  <span>Switch staff</span>
-                </button>
               </div>
             )}
           </div>
@@ -352,6 +427,11 @@ export const Navigation: React.FC<NavigationProps> = ({
           })}
         </nav>
       )}
+
+      <UserProfileModal
+        isOpen={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+      />
     </>
   );
 };

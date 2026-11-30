@@ -433,7 +433,7 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
                   </p>
                 )}
 
-                {isAdmin && (
+                {isAdmin && emp.role !== 'admin' && emp.id !== currentUser?.id && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border-subtle">
                     <Button variant="secondary" onClick={() => handleOpenEdit(emp)}>
                       Edit
@@ -521,63 +521,67 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
                       )}
                       {isAdmin && (
                         <td className="py-3 px-4 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Edit ${emp.name}`}
-                              title="Edit staff"
-                              onClick={() => handleOpenEdit(emp)}
-                            >
-                              <Edit2 size={15} aria-hidden="true" />
-                            </Button>
-                            {emp.status !== 'inactive' && (
+                          {emp.role !== 'admin' && emp.id !== currentUser?.id ? (
+                            <div className="inline-flex items-center justify-end gap-1">
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label={`Reset PIN for ${emp.name}`}
-                                title="Reset PIN"
-                                onClick={() => handleResetPin(emp)}
+                                aria-label={`Edit ${emp.name}`}
+                                title="Edit staff"
+                                onClick={() => handleOpenEdit(emp)}
                               >
-                                <KeyRound size={15} aria-hidden="true" />
+                                <Edit2 size={15} aria-hidden="true" />
                               </Button>
-                            )}
-                            {emp.status === 'locked' && (
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label={`Unlock ${emp.name}`}
-                                title="Unlock account"
-                                onClick={() => handleUnlock(emp)}
-                              >
-                                <Unlock size={15} className="text-accent-text" aria-hidden="true" />
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label={emp.status === 'inactive' ? `Reactivate ${emp.name}` : `Deactivate ${emp.name}`}
-                              title={emp.status === 'inactive' ? 'Reactivate' : 'Deactivate'}
-                              onClick={() => handleToggleStatus(emp)}
-                            >
-                              {emp.status === 'inactive' ? (
-                                <UserCheck size={15} className="text-success-text" aria-hidden="true" />
-                              ) : (
-                                <UserX size={15} className="text-danger-text" aria-hidden="true" />
+                              {emp.status !== 'inactive' && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Reset PIN for ${emp.name}`}
+                                  title="Reset PIN"
+                                  onClick={() => handleResetPin(emp)}
+                                >
+                                  <KeyRound size={15} aria-hidden="true" />
+                                </Button>
                               )}
-                            </Button>
-                            {emp.status === 'inactive' && emp.id !== currentUser?.id && (
+                              {emp.status === 'locked' && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Unlock ${emp.name}`}
+                                  title="Unlock account"
+                                  onClick={() => handleUnlock(emp)}
+                                >
+                                  <Unlock size={15} className="text-accent-text" aria-hidden="true" />
+                                </Button>
+                              )}
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label={`Delete ${emp.name}`}
-                                title="Delete permanently"
-                                onClick={() => setDeleteTarget(emp)}
+                                aria-label={emp.status === 'inactive' ? `Reactivate ${emp.name}` : `Deactivate ${emp.name}`}
+                                title={emp.status === 'inactive' ? 'Reactivate' : 'Deactivate'}
+                                onClick={() => handleToggleStatus(emp)}
                               >
-                                <Trash2 size={15} className="text-danger-text" aria-hidden="true" />
+                                {emp.status === 'inactive' ? (
+                                  <UserCheck size={15} className="text-success-text" aria-hidden="true" />
+                                ) : (
+                                  <UserX size={15} className="text-danger-text" aria-hidden="true" />
+                                )}
                               </Button>
-                            )}
-                          </div>
+                              {emp.status === 'inactive' && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Delete ${emp.name}`}
+                                  title="Delete permanently"
+                                  onClick={() => setDeleteTarget(emp)}
+                                >
+                                  <Trash2 size={15} className="text-danger-text" aria-hidden="true" />
+                                </Button>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-muted">Owner</span>
+                          )}
                         </td>
                       )}
                     </tr>
@@ -641,7 +645,7 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
         subtitle={
           editEmployee
             ? 'Update staff details, role, and commission rate'
-            : 'A one-time 6-digit temporary PIN will be generated automatically'
+            : 'A one-time 4-digit temporary PIN will be generated automatically'
         }
       >
         <form onSubmit={handleSaveEmployee} className="space-y-4">
@@ -743,7 +747,7 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
                 {tempPinModal.pin}
               </p>
               <p className="text-xs text-secondary">
-                Account status: <strong>Invited</strong> — they will set a personal 6-digit PIN on first login.
+                Account status: <strong>Invited</strong> — they will set a personal 4-digit PIN on first login.
               </p>
             </div>
 

@@ -1,7 +1,7 @@
 import express from 'express';
 import crypto from 'crypto';
 import { db, getStarterServices, slugifyShopCode, getShopById } from '../db.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, requireAdmin } from '../middleware/auth.js';
 import {
   verifyPin,
   hashPin,
@@ -191,8 +191,8 @@ router.get('/users', (req, res) => {
 router.post('/login', checkRateLimit, (req, res) => {
   const { pin, userId, username, shopCode } = req.body || {};
 
-  if (!pin || typeof pin !== 'string' || !/^\d{6}$/.test(pin.trim())) {
-    return res.status(400).json({ error: 'Enter your 6-digit PIN' });
+  if (!pin || typeof pin !== 'string' || !/^\d{4}$/.test(pin.trim())) {
+    return res.status(400).json({ error: 'Enter your 4-digit PIN' });
   }
   const cleanPin = pin.trim();
 
@@ -389,8 +389,8 @@ router.post('/setup-pin', authenticate, (req, res) => {
     if (!check.valid) {
       return res.status(400).json({ error: check.error });
     }
-  } else if (!/^\d{6}$/.test(String(newPin))) {
-    return res.status(400).json({ error: 'PIN must be 6 digits' });
+  } else if (!/^\d{4}$/.test(String(newPin))) {
+    return res.status(400).json({ error: 'PIN must be 4 digits' });
   }
 
   const user = req.user;
@@ -426,6 +426,86 @@ router.post('/setup-pin', authenticate, (req, res) => {
     user: sanitizeUser(user),
     offlineVerifier,
     message: 'Personal PIN activated'
+  });
+});
+
+// Change own 4-digit PIN (authenticated owner or barber)
+router.post('/change-pin', authenticate, (req, res) => {
+  const { currentPin, newPin, confirmPin } = req.body || {};
+
+  if (!newPin || newPin !== confirmPin) {
+    return res.status(400).json({ error: 'New PINs do not match' });
+  }
+
+  const user = req.user;
+  if (currentPin && typeof currentPin === 'string' && currentPin.trim()) {
+    if (!TESTING_ANY_PIN && !verifyPin(currentPin.trim(), user.pinHash)) {
+      return res.status(401).json({ error: 'Current PIN is incorrect' });
+    }
+    if (currentPin.trim() === String(newPin).trim()) {
+      return res.status(400).json({ error: 'New PIN must be different from your current PIN' });
+    }
+  } else if (!TESTING_ANY_PIN && verifyPin(String(newPin), user.pinHash)) {
+    return res.status(400).json({ error: 'New PIN must be different from your current PIN' });
+  }
+
+  if (!TESTING_ANY_PIN) {
+    const check = validatePin(newPin);
+    if (!check.valid) {
+      return res.status(400).json({ error: check.error });
+    }
+  } else if (!/^\d{4}$/.test(String(newPin))) {
+    return res.status(400).json({ error: 'PIN must be 4 digits' });
+  }
+
+  user.pinHash = hashPin(newPin);
+  user.tokenVersion = (user.tokenVersion || 1) + 1;
+
+  logAuditEvent(db, {
+    shopId: user.shopId,
+    transactionId: user.id,
+    action: 'pin_change',
+    previousValue: null,
+    newValue: { username: user.username },
+    changedBy: user.name,
+    changedById: user.id,
+    reason: 'User changed their PIN from profile'
+  });
+
+  db.save();
+
+  const token = signToken(user);
+  const offlineVerifier = createOfflineVerifier(newPin);
+
+  res.json({
+    token,
+    user: sanitizeUser(user),
+    offlineVerifier,
+    message: 'PIN updated successfully'
+  });
+});
+
+// Direct user switch for authenticated Owner/Admin (no PIN required)
+router.post('/switch-user', authenticate, requireAdmin, (req, res) => {
+  const { userId } = req.body || {};
+  if (!userId) {
+    return res.status(400).json({ error: 'Target userId is required' });
+  }
+  const target = db.data.users.find(u => u.id === userId && u.shopId === req.user.shopId);
+  if (!target) {
+    return res.status(404).json({ error: 'Staff member not found' });
+  }
+  if (target.status === 'inactive') {
+    return res.status(403).json({ error: 'This account is deactivated' });
+  }
+
+  const token = signToken(target);
+  const shop = getShopById(db, target.shopId);
+  res.json({
+    token,
+    user: sanitizeUser(target),
+    mustChangePin: Boolean(target.mustChangePin),
+    shop
   });
 });
 

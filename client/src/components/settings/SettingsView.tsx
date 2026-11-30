@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 export const SettingsView: React.FC = () => {
-  const { isAdmin, setIdleTimeoutMinutes } = useAuth();
+  const { isAdmin } = useAuth();
   const { isOnline, queuedSales, syncQueue, clearQueue, isSyncing } = useOffline();
   const { showToast } = useToast();
 
@@ -21,7 +21,6 @@ export const SettingsView: React.FC = () => {
   const [currency, setCurrency] = useState('₦');
   const [defaultCommissionRate, setDefaultCommissionRate] = useState(40);
   const [requireOverrideReason, setRequireOverrideReason] = useState(true);
-  const [idleTimeout, setIdleTimeout] = useState('5');
   const [voidWindow, setVoidWindow] = useState('15');
 
   const [saving, setSaving] = useState(false);
@@ -43,7 +42,6 @@ export const SettingsView: React.FC = () => {
         setCurrency(res.settings.currency);
         setDefaultCommissionRate(res.settings.defaultCommissionRate);
         setRequireOverrideReason(res.settings.requireOverrideReason);
-        setIdleTimeout(String(res.settings.idleTimeoutMinutes ?? 5));
         setVoidWindow(String(res.settings.allowBarberVoidRecentMinutes ?? 15));
       })
       .catch(err => setLoadError(err.message || 'Could not load settings. Check your connection and retry.'))
@@ -59,17 +57,15 @@ export const SettingsView: React.FC = () => {
     if (!isAdmin) return;
     setSaving(true);
     try {
-      const nextIdle = Number(idleTimeout) || 0;
       const nextVoid = Number(voidWindow) || 0;
       await api.updateSettings({
         shopName,
         currency,
         defaultCommissionRate,
         requireOverrideReason,
-        idleTimeoutMinutes: nextIdle,
+        idleTimeoutMinutes: 0,
         allowBarberVoidRecentMinutes: nextVoid
       });
-      setIdleTimeoutMinutes(nextIdle);
       showToast({ message: 'Settings saved', variant: 'success' });
     } catch (err: any) {
       showToast({ message: err.message || 'Failed to update settings', variant: 'info' });
@@ -98,7 +94,7 @@ export const SettingsView: React.FC = () => {
       <div>
         <h1 className="bc-title-lg text-primary">Settings</h1>
         <p className="text-xs sm:text-sm text-muted">
-          Shop profile, security lock, void rules, and offline sync
+          Shop profile, void rules, and offline sync
         </p>
       </div>
 
@@ -121,7 +117,7 @@ export const SettingsView: React.FC = () => {
         <div className="pb-2 border-b border-border-subtle">
           <h2 className="text-sm font-bold text-primary">Shop &amp; Security Configuration</h2>
           <p className="text-xs text-muted mt-0.5">
-            Defaults applied across POS, commissions, and idle lock
+            Defaults applied across POS and commissions
           </p>
         </div>
 
@@ -151,21 +147,6 @@ export const SettingsView: React.FC = () => {
             disabled={!isAdmin}
             value={String(defaultCommissionRate)}
             onChange={e => setDefaultCommissionRate(Number(e.target.value))}
-          />
-
-          <Select
-            label="Idle Lock Timeout"
-            value={idleTimeout}
-            onChange={setIdleTimeout}
-            disabled={!isAdmin}
-            options={[
-              { value: '0', label: 'Off (never auto-lock)' },
-              { value: '1', label: '1 minute' },
-              { value: '3', label: '3 minutes' },
-              { value: '5', label: '5 minutes' },
-              { value: '10', label: '10 minutes' },
-              { value: '15', label: '15 minutes' }
-            ]}
           />
 
           <Select
