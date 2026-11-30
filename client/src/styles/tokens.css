@@ -20,15 +20,17 @@
   --primitive-slate-900: #0f172a;
   --primitive-slate-950: #0b0f17;
   --primitive-dark-canvas: #080c14;
-  --primitive-dark-surface: #0e1320;
+  --primitive-dark-surface: #0b101b;
   --primitive-dark-surface-hover: #141b2d;
   --primitive-dark-elevated: #131929;
 
-  /* Brass (Brand Accent) */
-  --primitive-brass-400: #fbbf24;
-  --primitive-brass-500: #f59e0b;
-  --primitive-brass-700: #b45309;
-  --primitive-brass-800: #92400e;
+  /* Brand Accent (Navy & Silver) */
+  --primitive-brass-400: #101725;
+  --primitive-brass-500: #101725;
+  --primitive-brass-700: #d4d4d4;
+  --primitive-brass-800: #d4d4d4;
+  --primitive-select-border-light: #d8d8d8;
+  --primitive-select-border-dark: rgba(255, 255, 255, 0.10);
 
   /* Semantic Status Palettes */
   --primitive-emerald-400: #34d399;
@@ -44,8 +46,8 @@
   /* Alpha / Translucent Primitives */
   --primitive-border-light: rgba(15, 23, 42, 0.10);
   --primitive-border-dark: rgba(255, 255, 255, 0.10);
-  --primitive-brass-subtle-light: rgba(180, 83, 9, 0.10);
-  --primitive-brass-subtle-dark: rgba(245, 158, 11, 0.15);
+  --primitive-brass-subtle-light: rgba(205, 205, 205, 1);
+  --primitive-brass-subtle-dark: rgba(20, 26, 42, 1);
   --primitive-success-bg-light: rgba(5, 150, 105, 0.10);
   --primitive-success-bg-dark: rgba(16, 185, 129, 0.12);
   --primitive-danger-bg-light: rgba(220, 38, 38, 0.10);
@@ -98,10 +100,11 @@
 
   /* Brand / Primary Action */
   --color-action-primary-bg: var(--primitive-brass-700);
-  --color-action-primary-bg-hover: var(--primitive-brass-800);
-  --color-action-primary-text: var(--primitive-white);
-  --color-accent-text: var(--primitive-brass-800);
+  --color-action-primary-bg-hover: var(--primitive-slate-200);
+  --color-action-primary-text: var(--primitive-slate-900);
+  --color-accent-text: var(--primitive-brass-400);
   --color-accent-subtle: var(--primitive-brass-subtle-light);
+  --color-accent-border: var(--primitive-select-border-light);
 
   /* Focus */
   --color-focus-ring: var(--primitive-blue-700);
@@ -218,10 +221,11 @@
   --color-text-muted: var(--primitive-slate-400);
 
   --color-action-primary-bg: var(--primitive-brass-500);
-  --color-action-primary-bg-hover: var(--primitive-brass-400);
-  --color-action-primary-text: var(--primitive-slate-950);
-  --color-accent-text: var(--primitive-brass-400);
+  --color-action-primary-bg-hover: var(--primitive-dark-surface-hover);
+  --color-action-primary-text: var(--primitive-slate-50);
+  --color-accent-text: var(--primitive-brass-800);
   --color-accent-subtle: var(--primitive-brass-subtle-dark);
+  --color-accent-border: var(--primitive-select-border-dark);
 
   --color-focus-ring: var(--primitive-blue-300);
 
@@ -254,10 +258,11 @@
     --color-text-muted: var(--primitive-slate-400);
 
     --color-action-primary-bg: var(--primitive-brass-500);
-    --color-action-primary-bg-hover: var(--primitive-brass-400);
-    --color-action-primary-text: var(--primitive-slate-950);
-    --color-accent-text: var(--primitive-brass-400);
+    --color-action-primary-bg-hover: var(--primitive-dark-surface-hover);
+    --color-action-primary-text: var(--primitive-slate-50);
+    --color-accent-text: var(--primitive-brass-800);
     --color-accent-subtle: var(--primitive-brass-subtle-dark);
+    --color-accent-border: var(--primitive-select-border-dark);
 
     --color-focus-ring: var(--primitive-blue-300);
 

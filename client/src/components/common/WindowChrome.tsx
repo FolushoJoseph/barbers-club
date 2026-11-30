@@ -111,8 +111,8 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
             onClick={onPlayDemo}
             className={`px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs flex items-center space-x-1.5 transition-all stage-press  ${
               isDemoRunning
-                ? 'bg-amber-500 text-slate-900 ring-2 ring-amber-400 animate-pulse'
-                : 'bg-amber-500/15 hover:bg-amber-500/25 text-accent-text border border-amber-500/30'
+                ? 'bg-action-primary text-action-primary-text  animate-pulse'
+                : 'bg-accent-subtle hover:bg-surface-hover text-accent-text border border-accent-border'
             }`}
             title="Watch simulated 3-second POS sale recorded with automated walkthrough"
           >

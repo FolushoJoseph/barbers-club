@@ -128,7 +128,7 @@ export function SegmentedControl<T extends string = string>({
                 'transition-transform duration-[var(--duration-press)] active:scale-[0.98] motion-reduce:active:scale-100',
                 'disabled:opacity-40 disabled:cursor-not-allowed',
                 isSelected
-                  ? 'bg-accent-subtle border-2 border-action-primary text-primary font-bold'
+                  ? 'bg-accent-subtle border-2 border-accent-border text-primary font-bold'
                   : 'bg-surface border border-border-subtle text-secondary hover:bg-surface-hover'
               ].join(' ')}
             >

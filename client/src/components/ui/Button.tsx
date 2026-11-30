@@ -50,7 +50,7 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const selectedClasses = selected
-    ? 'bg-accent-subtle border-2 border-action-primary text-primary'
+    ? 'bg-accent-subtle border-2 border-accent-border text-primary'
     : '';
 
   return (

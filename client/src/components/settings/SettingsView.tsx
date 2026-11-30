@@ -3,35 +3,34 @@ import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useOffline } from '../../context/OfflineContext';
 import { Settings } from '../../types';
-import { Alert, Skeleton } from '../ui';
+import { Alert, Button, Dialog, Input, Select, Skeleton, useToast } from '../ui';
 import {
-  Settings as SettingsIcon,
-  Store,
-  DollarSign,
-  Percent,
   RefreshCw,
   RotateCcw,
   ShieldAlert,
-  Wifi,
-  Database,
-  CheckCircle,
-  HelpCircle
+  Wifi
 } from 'lucide-react';
 
 export const SettingsView: React.FC = () => {
-  const { isAdmin } = useAuth();
+  const { isAdmin, setIdleTimeoutMinutes } = useAuth();
   const { isOnline, queuedSales, syncQueue, clearQueue, isSyncing } = useOffline();
+  const { showToast } = useToast();
 
   const [settings, setSettings] = useState<Settings | null>(null);
   const [shopName, setShopName] = useState("Barber's Club");
   const [currency, setCurrency] = useState('₦');
   const [defaultCommissionRate, setDefaultCommissionRate] = useState(40);
   const [requireOverrideReason, setRequireOverrideReason] = useState(true);
+  const [idleTimeout, setIdleTimeout] = useState('5');
+  const [voidWindow, setVoidWindow] = useState('15');
 
   const [saving, setSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+
+  // Danger Zone Reset Dialog
+  const [showResetDialog, setShowResetDialog] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState('');
   const [resetting, setResetting] = useState(false);
 
   const loadSettings = () => {
@@ -44,6 +43,8 @@ export const SettingsView: React.FC = () => {
         setCurrency(res.settings.currency);
         setDefaultCommissionRate(res.settings.defaultCommissionRate);
         setRequireOverrideReason(res.settings.requireOverrideReason);
+        setIdleTimeout(String(res.settings.idleTimeoutMinutes ?? 5));
+        setVoidWindow(String(res.settings.allowBarberVoidRecentMinutes ?? 15));
       })
       .catch(err => setLoadError(err.message || 'Could not load settings. Check your connection and retry.'))
       .finally(() => setLoading(false));
@@ -57,34 +58,36 @@ export const SettingsView: React.FC = () => {
     e.preventDefault();
     if (!isAdmin) return;
     setSaving(true);
-    setSaveSuccess('');
     try {
+      const nextIdle = Number(idleTimeout) || 0;
+      const nextVoid = Number(voidWindow) || 0;
       await api.updateSettings({
         shopName,
         currency,
         defaultCommissionRate,
-        requireOverrideReason
+        requireOverrideReason,
+        idleTimeoutMinutes: nextIdle,
+        allowBarberVoidRecentMinutes: nextVoid
       });
-      setSaveSuccess('Shop settings saved successfully.');
-      setTimeout(() => setSaveSuccess(''), 3000);
+      setIdleTimeoutMinutes(nextIdle);
+      showToast({ message: 'Settings saved', variant: 'success' });
     } catch (err: any) {
-      alert(err.message || 'Failed to update settings');
+      showToast({ message: err.message || 'Failed to update settings', variant: 'info' });
     } finally {
       setSaving(false);
     }
   };
 
-  const handleResetData = async () => {
-    if (!window.confirm('Reset all transaction and financial data back to original seed records? This will restore initial test state.')) {
-      return;
-    }
+  const handleResetData = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resetConfirmText.trim() !== 'RESET') return;
     setResetting(true);
     try {
       await api.resetData();
-      alert('Database successfully reset to seed data with initial barbers, services, and transactions.');
+      setShowResetDialog(false);
       window.location.reload();
     } catch (err: any) {
-      alert(err.message || 'Reset failed');
+      showToast({ message: err.message || 'Reset failed', variant: 'info' });
     } finally {
       setResetting(false);
     }
@@ -92,22 +95,12 @@ export const SettingsView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-primary tracking-tight">
-          System & Shop Settings
-        </h1>
+        <h1 className="bc-title-lg text-primary">Settings</h1>
         <p className="text-xs sm:text-sm text-muted">
-          Configure business rules, default commission rates, and offline queue behavior
+          Shop profile, security lock, void rules, and offline sync
         </p>
       </div>
-
-      {saveSuccess && (
-        <div className="p-3 bg-success-bg border border-emerald-500/30 text-success-text rounded-[var(--radius-lg)] text-xs font-bold flex items-center space-x-2">
-          <CheckCircle size={16} />
-          <span>{saveSuccess}</span>
-        </div>
-      )}
 
       {loadError && (
         <Alert
@@ -120,167 +113,205 @@ export const SettingsView: React.FC = () => {
 
       {loading && !settings && <Skeleton variant="card" count={2} />}
 
-      {/* Main Settings Form */}
-      <form onSubmit={handleSave} className="bg-surface p-5 sm:p-6 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08]  space-y-5 text-xs">
-        <div className="pb-2 border-b border-slate-100 dark:border-white/[0.06]">
-          <h2 className="text-sm font-bold text-primary">
-            General Shop Profile
-          </h2>
-          <p className="text-xs text-muted mt-0.5">Basic brand configuration and default commission rates</p>
+      {/* General Shop Profile & Rules */}
+      <form
+        onSubmit={handleSave}
+        className="bg-surface p-5 sm:p-6 rounded-[var(--radius-lg)] border border-border-subtle space-y-5"
+      >
+        <div className="pb-2 border-b border-border-subtle">
+          <h2 className="text-sm font-bold text-primary">Shop &amp; Security Configuration</h2>
+          <p className="text-xs text-muted mt-0.5">
+            Defaults applied across POS, commissions, and idle lock
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-              Shop Name
-            </label>
-            <input
-              type="text"
-              required
-              disabled={!isAdmin}
-              value={shopName}
-              onChange={e => setShopName(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-bold text-primary focus:outline-none focus:border-amber-500"
-            />
-          </div>
+          <Input
+            label="Shop Name"
+            required
+            disabled={!isAdmin}
+            value={shopName}
+            onChange={e => setShopName(e.target.value)}
+          />
 
-          <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-              Currency Symbol
-            </label>
-            <input
-              type="text"
-              required
-              disabled={!isAdmin}
-              value={currency}
-              onChange={e => setCurrency(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-bold text-primary focus:outline-none focus:border-amber-500"
-            />
-          </div>
+          <Input
+            label="Currency Symbol"
+            required
+            disabled={!isAdmin}
+            value={currency}
+            onChange={e => setCurrency(e.target.value)}
+          />
 
-          <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-              Default Barber Commission Rate (%)
-            </label>
-            <input
-              type="number"
-              min="0"
-              max="100"
-              required
-              disabled={!isAdmin}
-              value={defaultCommissionRate}
-              onChange={e => setDefaultCommissionRate(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-bold text-primary focus:outline-none focus:border-amber-500"
-            />
-            <p className="text-xs text-muted mt-1">
-              Applied automatically to newly created staff accounts unless customized
-            </p>
-          </div>
+          <Input
+            label="Default Barber Commission (%)"
+            type="number"
+            min="0"
+            max="100"
+            required
+            disabled={!isAdmin}
+            value={String(defaultCommissionRate)}
+            onChange={e => setDefaultCommissionRate(Number(e.target.value))}
+          />
+
+          <Select
+            label="Idle Lock Timeout"
+            value={idleTimeout}
+            onChange={setIdleTimeout}
+            disabled={!isAdmin}
+            options={[
+              { value: '0', label: 'Off (never auto-lock)' },
+              { value: '1', label: '1 minute' },
+              { value: '3', label: '3 minutes' },
+              { value: '5', label: '5 minutes' },
+              { value: '10', label: '10 minutes' },
+              { value: '15', label: '15 minutes' }
+            ]}
+          />
+
+          <Select
+            label="Barber Void Window"
+            value={voidWindow}
+            onChange={setVoidWindow}
+            disabled={!isAdmin}
+            options={[
+              { value: '0', label: 'Owner only (barbers cannot void)' },
+              { value: '5', label: '5 minutes after sale' },
+              { value: '15', label: '15 minutes after sale' },
+              { value: '30', label: '30 minutes after sale' }
+            ]}
+          />
 
           <div className="flex flex-col justify-center">
-            <label className="flex items-center space-x-2.5 cursor-pointer mt-3">
+            <label className="flex items-center gap-2.5 cursor-pointer min-h-[44px]">
               <input
                 type="checkbox"
                 checked={requireOverrideReason}
                 disabled={!isAdmin}
                 onChange={e => setRequireOverrideReason(e.target.checked)}
-                className="w-4 h-4 rounded text-accent-text focus:ring-amber-500"
+                className="w-4 h-4 rounded text-accent-text"
               />
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
-                Require Mandatory Reason for Price Overrides
+              <span className="text-sm font-medium text-primary">
+                Require reason for price overrides
               </span>
             </label>
-            <p className="text-xs text-muted mt-1">
-              Ensures complete financial auditability per business governance
-            </p>
           </div>
         </div>
 
         {isAdmin && (
           <div className="pt-2 flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold rounded-xl  disabled:opacity-50 transition-all stage-press"
-            >
-              {saving ? 'Saving...' : 'Save Configuration'}
-            </button>
+            <Button type="submit" variant="primary" loading={saving}>
+              Save Settings
+            </Button>
           </div>
         )}
       </form>
 
-      {/* Offline Diagnostics & Storage Queue */}
-      <div className="bg-surface p-5 sm:p-6 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08]  space-y-3.5 text-xs">
+      {/* Offline Queue */}
+      <div className="bg-surface p-5 sm:p-6 rounded-[var(--radius-lg)] border border-border-subtle space-y-3.5">
         <div>
-          <h2 className="text-sm font-bold text-primary">
-            Offline Resilience & Network Sync
-          </h2>
-          <p className="text-xs text-muted mt-0.5">Local offline queue status and manual synchronization</p>
+          <h2 className="text-sm font-bold text-primary">Offline Queue &amp; Sync</h2>
+          <p className="text-xs text-muted mt-0.5">
+            Local queue status when connection drops
+          </p>
         </div>
 
-        <div className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-white/[0.03] rounded-xl border border-slate-100 dark:border-white/[0.05]">
-          <div className="flex items-center space-x-3">
-            <div className={`p-2 rounded-xl ${isOnline ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'}`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-page rounded-[var(--radius-md)] border border-border-subtle">
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-[var(--radius-md)] ${isOnline ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'}`}>
               <Wifi size={18} />
             </div>
             <div>
-              <p className="font-bold text-primary">
-                {isOnline ? 'Network Online' : 'Network Disconnected'}
+              <p className="text-sm font-bold text-primary">
+                {isOnline ? 'Online' : 'Offline'}
               </p>
               <p className="text-muted text-xs">
-                {queuedSales.length} transactions stored in local offline queue
+                {queuedSales.length} {queuedSales.length === 1 ? 'sale' : 'sales'} queued locally
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            {queuedSales.length > 0 && (
-              <>
-                <button
-                  type="button"
-                  onClick={clearQueue}
-                  className="px-3 py-1.5 text-danger-text hover:underline font-semibold"
-                >
-                  Discard Queue
-                </button>
-                <button
-                  type="button"
-                  onClick={syncQueue}
-                  disabled={isSyncing || !isOnline}
-                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold flex items-center space-x-1.5 transition-all stage-press"
-                >
-                  <RefreshCw size={13} className={isSyncing ? 'animate-spin' : ''} />
-                  <span>Sync Now</span>
-                </button>
-              </>
-            )}
-          </div>
+          {queuedSales.length > 0 && (
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" onClick={clearQueue}>
+                Discard Queue
+              </Button>
+              <Button
+                variant="primary"
+                onClick={syncQueue}
+                loading={isSyncing}
+                disabled={!isOnline}
+                leftIcon={<RefreshCw size={14} />}
+              >
+                Sync Now
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Database Maintenance & Reset (Admin only) */}
+      {/* Isolated Danger Zone */}
       {isAdmin && (
-        <div className="bg-rose-500/[0.05] border border-rose-500/20 p-5 sm:p-6 rounded-[var(--radius-lg)] space-y-3 text-xs">
-          <div className="flex items-center space-x-2 text-danger-text">
-            <ShieldAlert size={18} />
-            <h2 className="font-bold text-sm">
-              Data Reset & Demo Restoration
-            </h2>
+        <section
+          aria-label="Danger Zone"
+          className="bg-danger-bg/40 border border-danger-text/30 p-5 sm:p-6 rounded-[var(--radius-lg)] space-y-3"
+        >
+          <div className="flex items-center gap-2 text-danger-text">
+            <ShieldAlert size={18} aria-hidden="true" />
+            <h2 className="font-bold text-sm uppercase tracking-wider">Danger Zone</h2>
           </div>
-          <p className="text-secondary">
-            Reset the database back to standard Barber's Club initial seed state (Anthony, Samuel, Chidi, Emmanuel, standard 6 price sheet services, and baseline historical records).
-          </p>
-          <button
-            type="button"
-            onClick={handleResetData}
-            disabled={resetting}
-            className="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl  flex items-center space-x-1.5 transition-all stage-press"
-          >
-            <RotateCcw size={14} className={resetting ? 'animate-spin' : ''} />
-            <span>Reset Database to Seed State</span>
-          </button>
-        </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+            <div>
+              <p className="text-sm font-bold text-primary">Database Reset</p>
+              <p className="text-xs text-secondary mt-0.5">
+                Permanently removes recorded transactions, expenses, and custom staff accounts, restoring initial seed data.
+              </p>
+            </div>
+            <Button
+              variant="danger"
+              leftIcon={<RotateCcw size={14} />}
+              onClick={() => {
+                setResetConfirmText('');
+                setShowResetDialog(true);
+              }}
+              className="shrink-0"
+            >
+              Reset Database
+            </Button>
+          </div>
+        </section>
       )}
+
+      {/* Type-to-confirm Database Reset Dialog */}
+      <Dialog
+        isOpen={showResetDialog}
+        onClose={() => setShowResetDialog(false)}
+        title="Reset database?"
+        subtitle="This removes all recorded sales, expenses, and custom staff."
+      >
+        <form onSubmit={handleResetData} className="space-y-4">
+          <Input
+            label="Type RESET to continue"
+            placeholder="RESET"
+            value={resetConfirmText}
+            onChange={e => setResetConfirmText(e.target.value)}
+            autoFocus
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" onClick={() => setShowResetDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="danger-confirm"
+              loading={resetting}
+              disabled={resetConfirmText.trim() !== 'RESET'}
+            >
+              Reset Database
+            </Button>
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 };

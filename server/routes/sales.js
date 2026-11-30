@@ -365,6 +365,19 @@ router.post('/:id/void', authenticate, (req, res) => {
     return res.status(403).json({ error: 'You can only void your own sales' });
   }
 
+  if (req.user.role !== 'admin') {
+    const windowMins = Number(db.data.settings?.allowBarberVoidRecentMinutes ?? 0);
+    if (windowMins <= 0) {
+      return res.status(403).json({ error: 'Only the owner can void recorded sales' });
+    }
+    const elapsedMins = (Date.now() - new Date(tx.createdAt).getTime()) / 60000;
+    if (elapsedMins > windowMins) {
+      return res.status(403).json({
+        error: `Void window (${windowMins} min) expired. Ask the owner to void this sale.`
+      });
+    }
+  }
+
   const { reason } = req.body;
   if (!reason || reason.trim().length === 0) {
     return res.status(400).json({ error: 'A reason is required when voiding a transaction' });

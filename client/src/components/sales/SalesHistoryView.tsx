@@ -3,6 +3,7 @@ import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Transaction, Service, User, AuditLog } from '../../types';
 import { Naira } from '../common/Naira';
+import { ReceiptModal } from '../common/ReceiptModal';
 import { useDeviceSimulator } from '../common/DeviceSimulator';
 import {
   Button,
@@ -37,7 +38,6 @@ interface SalesHistoryViewProps {
 
 type SortKey = 'date' | 'barber' | 'amount';
 type SortDir = 'asc' | 'desc';
-type DensityMode = 'comfortable' | 'compact';
 
 const VOID_REASON_PRESETS = [
   { value: 'Wrong service selected', label: 'Wrong service selected' },
@@ -60,9 +60,10 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
   const [loadError, setLoadError] = useState('');
 
   // Table controls
-  const [density, setDensity] = useState<DensityMode>('comfortable');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const [voidWindowMins, setVoidWindowMins] = useState<number>(15);
+  const [receiptTx, setReceiptTx] = useState<Transaction | null>(null);
 
   // Filter states
   const [search, setSearch] = useState('');
@@ -127,6 +128,13 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
 
   useEffect(() => {
     api.getServices().then(res => setServices(res.services)).catch(() => {});
+    api.getSettings()
+      .then(res => {
+        if (typeof res?.settings?.allowBarberVoidRecentMinutes === 'number') {
+          setVoidWindowMins(res.settings.allowBarberVoidRecentMinutes);
+        }
+      })
+      .catch(() => {});
     if (isAdmin) {
       api.getEmployees().then(res => setBarbers(res.employees)).catch(() => {});
     }
@@ -303,12 +311,26 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
     });
   }
 
-  const canVoidTx = (tx: Transaction) => {
-    if (tx.status === 'voided') return false;
-    return isAdmin || tx.employeeId === user?.id || tx.createdById === user?.id;
+  const getVoidState = (tx: Transaction): { visible: boolean; disabled: boolean; reason?: string } => {
+    if (tx.status === 'voided') return { visible: false, disabled: true };
+    if (isAdmin) return { visible: true, disabled: false };
+    const isOwn = tx.employeeId === user?.id || tx.createdById === user?.id;
+    if (!isOwn) return { visible: false, disabled: true };
+    if (voidWindowMins <= 0) {
+      return { visible: true, disabled: true, reason: 'Only the owner can void recorded sales' };
+    }
+    const elapsedMins = (Date.now() - new Date(tx.createdAt).getTime()) / 60000;
+    if (elapsedMins > voidWindowMins) {
+      return {
+        visible: true,
+        disabled: true,
+        reason: `Void window (${voidWindowMins} min) expired. Ask the owner to void.`
+      };
+    }
+    return { visible: true, disabled: false };
   };
 
-  const cellPad = density === 'compact' ? 'py-2 px-3' : 'py-3.5 px-4';
+  const cellPad = 'py-3 px-4';
 
   const filterControls = (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -381,14 +403,6 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {!isMobile && (
-            <Button
-              variant="secondary"
-              onClick={() => setDensity(d => (d === 'comfortable' ? 'compact' : 'comfortable'))}
-            >
-              Density: {density === 'comfortable' ? 'Comfortable' : 'Compact'}
-            </Button>
-          )}
           {isAdmin && (
             <a
               href={api.getExportUrl('sales', { startDate, endDate })}
@@ -600,22 +614,28 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
                                 <Edit2 size={16} aria-hidden="true" />
                               </Button>
                             )}
-                            {canVoidTx(tx) && (
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label={`Void sale ${tx.id}`}
-                                title="Void sale"
-                                onClick={() => {
-                                  setVoidTx(tx);
-                                  setVoidPreset('Wrong service selected');
-                                  setVoidNote('');
-                                  setVoidError('');
-                                }}
-                              >
-                                <Ban size={16} className="text-danger-text" aria-hidden="true" />
-                              </Button>
-                            )}
+                            {(() => {
+                              const voidState = getVoidState(tx);
+                              if (!voidState.visible) return null;
+                              return (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  disabled={voidState.disabled}
+                                  disabledReason={voidState.reason}
+                                  aria-label={`Void sale ${tx.id}`}
+                                  title={voidState.disabled ? voidState.reason : 'Void sale'}
+                                  onClick={() => {
+                                    setVoidTx(tx);
+                                    setVoidPreset('Wrong service selected');
+                                    setVoidNote('');
+                                    setVoidError('');
+                                  }}
+                                >
+                                  <Ban size={16} className="text-danger-text" aria-hidden="true" />
+                                </Button>
+                              );
+                            })()}
                           </div>
                         </td>
                       </tr>
@@ -655,7 +675,7 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
                       {tx.items.map(i => i.serviceName).join(', ')}
                     </p>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-border-subtle">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-subtle">
                       <div className="flex items-center gap-1.5">
                         <StatusChip
                           variant={tx.paymentMethod === 'cash' ? 'success' : 'info'}
@@ -676,19 +696,35 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
                         >
                           <Eye size={16} aria-hidden="true" />
                         </Button>
-                        {canVoidTx(tx) && (
+                        {isAdmin && !isVoided && (
                           <Button
-                            variant="danger"
-                            onClick={() => {
-                              setVoidTx(tx);
-                              setVoidPreset('Wrong service selected');
-                              setVoidNote('');
-                              setVoidError('');
-                            }}
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Correct sale ${tx.id}`}
+                            onClick={() => handleOpenEdit(tx)}
                           >
-                            Void sale
+                            <Edit2 size={16} aria-hidden="true" />
                           </Button>
                         )}
+                        {(() => {
+                          const voidState = getVoidState(tx);
+                          if (!voidState.visible) return null;
+                          return (
+                            <Button
+                              variant="danger"
+                              disabled={voidState.disabled}
+                              disabledReason={voidState.reason}
+                              onClick={() => {
+                                setVoidTx(tx);
+                                setVoidPreset('Wrong service selected');
+                                setVoidNote('');
+                                setVoidError('');
+                              }}
+                            >
+                              {voidState.disabled ? 'Void expired' : 'Void'}
+                            </Button>
+                          );
+                        })()}
                       </div>
                     </div>
                   </article>
@@ -811,15 +847,30 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
                 </div>
               </div>
             )}
+
+            <div className="pt-2 border-t border-border-subtle flex justify-end">
+              <Button
+                variant="secondary"
+                leftIcon={<Receipt size={16} />}
+                onClick={() => {
+                  const target = viewTx;
+                  setViewTx(null);
+                  setReceiptTx(target);
+                }}
+              >
+                View receipt
+              </Button>
+            </div>
           </div>
         )}
       </Dialog>
 
-      {/* Dialog 2: Correct Sale (Admin) */}
+      {/* Dialog 2: Correct Sale (Admin) with Before/After Preview */}
       <Dialog
         isOpen={Boolean(editTx)}
         onClose={() => setEditTx(null)}
         title={`Correct sale ${editTx?.id || ''}`}
+        subtitle="Review changes before saving to the audit trail."
       >
         <form onSubmit={handleSaveEdit} className="space-y-4">
           {editError && <Alert variant="danger" message={editError} />}
@@ -844,6 +895,31 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
             value={String(editTotal)}
             onChange={e => setEditTotal(Number(e.target.value))}
           />
+
+          {editTx && (
+            <div className="p-3 rounded-[var(--radius-md)] bg-page border border-border-subtle text-xs space-y-1.5">
+              <span className="font-semibold text-muted block">Before &rarr; After</span>
+              <div className="flex justify-between text-secondary">
+                <span>Amount</span>
+                <span className="font-mono font-semibold text-primary">
+                  ₦{editTx.totalAmount.toLocaleString('en-US')} &rarr; ₦{editTotal.toLocaleString('en-US')}
+                </span>
+              </div>
+              <div className="flex justify-between text-secondary">
+                <span>Payment</span>
+                <span className="font-semibold text-primary capitalize">
+                  {editTx.paymentMethod} &rarr; {editPayment}
+                </span>
+              </div>
+              <div className="flex justify-between text-secondary">
+                <span>Barber</span>
+                <span className="font-semibold text-primary">
+                  {editTx.employeeName} &rarr; {barbers.find(b => b.id === editBarberId)?.name || editTx.employeeName}
+                </span>
+              </div>
+            </div>
+          )}
+
           <Textarea
             label="Reason for correction"
             placeholder="e.g. Customer paid by transfer instead of cash"
@@ -856,23 +932,34 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
               Cancel
             </Button>
             <Button type="submit" variant="primary" loading={editSubmitting}>
-              Save correction
+              Confirm correction
             </Button>
           </div>
         </form>
       </Dialog>
 
-      {/* Dialog 3: Void Sale (Reason required) */}
+      {/* Dialog 3: Void Sale (Reason + Confirmation required) */}
       <Dialog
         isOpen={Boolean(voidTx)}
         onClose={() => setVoidTx(null)}
-        title={`Void sale ${voidTx?.id || ''}`}
-        subtitle="The sale will be marked Void and kept in the audit trail."
+        title="Void this sale?"
+        subtitle="This sale will be marked as void and recorded in the audit trail."
       >
         <form onSubmit={handleVoidSale} className="space-y-4">
           {voidError && <Alert variant="danger" message={voidError} />}
+
+          {voidTx && (
+            <div className="p-3 rounded-[var(--radius-md)] bg-page border border-border-subtle flex items-center justify-between text-sm">
+              <div>
+                <p className="font-mono text-xs font-bold text-primary">{voidTx.id}</p>
+                <p className="text-xs text-muted">Barber: {voidTx.employeeName}</p>
+              </div>
+              <Naira amount={voidTx.totalAmount} className="font-bold text-danger-text" symbolClassName="text-danger-text" />
+            </div>
+          )}
+
           <Select
-            label="Reason"
+            label="Why are you voiding this sale?"
             value={voidPreset}
             onChange={setVoidPreset}
             options={VOID_REASON_PRESETS}
@@ -889,11 +976,18 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = () => {
               Cancel
             </Button>
             <Button type="submit" variant="danger-confirm" loading={voidSubmitting}>
-              Void sale
+              Void Sale
             </Button>
           </div>
         </form>
       </Dialog>
+
+      <ReceiptModal
+        isOpen={Boolean(receiptTx)}
+        onClose={() => setReceiptTx(null)}
+        sale={receiptTx}
+        onRecordAnother={() => setReceiptTx(null)}
+      />
     </div>
   );
 };

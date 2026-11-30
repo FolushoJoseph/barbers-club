@@ -9,12 +9,25 @@ router.get('/', authenticate, (req, res) => {
 });
 
 router.put('/', authenticate, requireAdmin, (req, res) => {
-  const { shopName, currency, defaultCommissionRate, requireOverrideReason } = req.body;
+  const {
+    shopName,
+    currency,
+    defaultCommissionRate,
+    requireOverrideReason,
+    allowBarberVoidRecentMinutes,
+    idleTimeoutMinutes
+  } = req.body;
 
   if (shopName) db.data.settings.shopName = shopName.trim();
   if (currency) db.data.settings.currency = currency.trim();
   if (defaultCommissionRate !== undefined) db.data.settings.defaultCommissionRate = Number(defaultCommissionRate);
   if (requireOverrideReason !== undefined) db.data.settings.requireOverrideReason = Boolean(requireOverrideReason);
+  if (allowBarberVoidRecentMinutes !== undefined) {
+    db.data.settings.allowBarberVoidRecentMinutes = Math.max(0, Number(allowBarberVoidRecentMinutes) || 0);
+  }
+  if (idleTimeoutMinutes !== undefined) {
+    db.data.settings.idleTimeoutMinutes = Math.max(0, Number(idleTimeoutMinutes) || 0);
+  }
 
   db.save();
 

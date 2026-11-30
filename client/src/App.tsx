@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { OfflineProvider, useOffline } from './context/OfflineContext';
+import { DateRangeProvider } from './context/DateRangeContext';
 import { Navigation } from './components/common/Navigation';
 import { NavArea, canAccessArea } from './config/navigation';
 import { WindowChrome } from './components/common/WindowChrome';
 import { QuickUserSwitchModal } from './components/common/QuickUserSwitchModal';
+import { ReceiptModal } from './components/common/ReceiptModal';
+import { LoginScreen, FirstLoginPinSetupScreen, IdleLockScreen } from './components/auth/AuthScreens';
 import { NewSaleView } from './components/pos/NewSaleView';
 import { OwnerDashboard } from './components/dashboard/OwnerDashboard';
 import { BarberDashboard } from './components/dashboard/BarberDashboard';
@@ -16,11 +19,16 @@ import { Modal } from './components/common/Modal';
 import { Transaction } from './types';
 import { Naira } from './components/common/Naira';
 import { DeviceSimulatorProvider, useDeviceSimulator } from './components/common/DeviceSimulator';
-import { ToastProvider, StatusChip, Alert, Dialog, useToast } from './components/ui';
+import { ToastProvider, StatusChip, Alert, Dialog, Button, useToast } from './components/ui';
+import { Receipt } from 'lucide-react';
 import { api } from './services/api';
 
+const IS_DEMO_OR_DEV =
+  import.meta.env.DEV ||
+  (typeof window !== 'undefined' && window.location.search.includes('demo=1'));
+
 const MainApp: React.FC = () => {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isAdmin, loading, isLocked, mustChangePin } = useAuth();
   const { isOnline, queuedSales, syncQueue, isSyncing } = useOffline();
   const { isMobile, isWide } = useDeviceSimulator();
   const { activeToast, dismissToast } = useToast();
@@ -28,9 +36,21 @@ const MainApp: React.FC = () => {
   const [showUserSwitch, setShowUserSwitch] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
   const [inspectedTx, setInspectedTx] = useState<Transaction | null>(null);
+  const [receiptTx, setReceiptTx] = useState<Transaction | null>(null);
   const [demoTrigger, setDemoTrigger] = useState(0);
   const [isDemoRunning, setIsDemoRunning] = useState(false);
   const [shopLabel, setShopLabel] = useState<string>('');
+  const lastLandedUserIdRef = useRef<string | null>(null);
+
+  // Role-based landing whenever user signs in or switches
+  useEffect(() => {
+    if (user && !user.mustChangePin && lastLandedUserIdRef.current !== user.id) {
+      lastLandedUserIdRef.current = user.id;
+      setCurrentArea(user.role === 'admin' ? 'today' : 'sell');
+    } else if (!user) {
+      lastLandedUserIdRef.current = null;
+    }
+  }, [user]);
 
   // Desktop keyboard shortcuts (Section 10.2)
   useEffect(() => {
@@ -79,6 +99,7 @@ const MainApp: React.FC = () => {
   }, [currentArea, activeToast, dismissToast]);
 
   useEffect(() => {
+    if (!user) return;
     api.getSettings()
       .then(res => {
         if (res?.settings?.shopName) {
@@ -88,7 +109,7 @@ const MainApp: React.FC = () => {
       .catch(() => {
         // Fallback handled gracefully by component
       });
-  }, []);
+  }, [user]);
 
   // Ensure restricted areas fall back to 'sell' when switching user role
   useEffect(() => {
@@ -113,10 +134,18 @@ const MainApp: React.FC = () => {
       <div className="min-h-screen bg-page flex flex-col items-center justify-center gap-4">
         <div className="w-10 h-10 border-4 border-border-subtle border-t-action-primary rounded-full animate-spin" />
         <p className="text-xs font-bold text-muted">
-          Loading Barber's Club...
+          Loading Barber&apos;s Club...
         </p>
       </div>
     );
+  }
+
+  if (!user) {
+    return <LoginScreen />;
+  }
+
+  if (mustChangePin) {
+    return <FirstLoginPinSetupScreen />;
   }
 
   const isNonPosArea = currentArea !== 'sell';
@@ -130,8 +159,8 @@ const MainApp: React.FC = () => {
       >
         Skip to main content
       </a>
-      {/* Top Window Chrome Bar (hidden on phone so mobile app bar takes primary stage) */}
-      {!isMobile && (
+      {/* Top Window Chrome Bar (gated to dev/demo mode and hidden on phone) */}
+      {IS_DEMO_OR_DEV && !isMobile && (
         <WindowChrome
           onPlayDemo={handlePlayDemo}
           isDemoRunning={isDemoRunning}
@@ -297,9 +326,34 @@ const MainApp: React.FC = () => {
                 Void reason: {inspectedTx.voidReason}
               </div>
             )}
+
+            <div className="pt-2 border-t border-border-subtle flex justify-end">
+              <Button
+                variant="secondary"
+                leftIcon={<Receipt size={16} />}
+                onClick={() => {
+                  const target = inspectedTx;
+                  setInspectedTx(null);
+                  setReceiptTx(target);
+                }}
+              >
+                View receipt
+              </Button>
+            </div>
           </div>
         )}
       </Modal>
+
+      <ReceiptModal
+        isOpen={Boolean(receiptTx)}
+        onClose={() => setReceiptTx(null)}
+        sale={receiptTx}
+        onRecordAnother={() => setReceiptTx(null)}
+      />
+
+      {isLocked && (
+        <IdleLockScreen onOpenSwitchUser={() => setShowUserSwitch(true)} />
+      )}
     </div>
   );
 };
@@ -309,11 +363,13 @@ export function App() {
     <ThemeProvider>
       <AuthProvider>
         <OfflineProvider>
-          <DeviceSimulatorProvider>
-            <ToastProvider>
-              <MainApp />
-            </ToastProvider>
-          </DeviceSimulatorProvider>
+          <DateRangeProvider>
+            <DeviceSimulatorProvider>
+              <ToastProvider>
+                <MainApp />
+              </ToastProvider>
+            </DeviceSimulatorProvider>
+          </DateRangeProvider>
         </OfflineProvider>
       </AuthProvider>
     </ThemeProvider>

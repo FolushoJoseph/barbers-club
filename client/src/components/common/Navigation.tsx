@@ -130,7 +130,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                       isSellPrimary
                         ? 'bg-action-primary text-action-primary-text font-bold'
                         : isActive
-                        ? 'bg-accent-subtle border-2 border-action-primary text-primary font-bold'
+                        ? 'bg-accent-subtle border-2 border-accent-border text-primary font-bold'
                         : 'text-secondary hover:bg-surface-hover hover:text-primary font-medium border border-transparent'
                     ].join(' ')}
                   >
@@ -212,7 +212,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                     className={[
                       'w-full min-h-[52px] py-1.5 px-1 rounded-[var(--radius-md)] flex flex-col items-center justify-center gap-1 transition-colors',
                       isActive
-                        ? 'bg-accent-subtle border-2 border-action-primary text-primary font-bold'
+                        ? 'bg-accent-subtle border-2 border-accent-border text-primary font-bold'
                         : 'text-secondary hover:bg-surface-hover hover:text-primary font-medium border border-transparent'
                     ].join(' ')}
                   >

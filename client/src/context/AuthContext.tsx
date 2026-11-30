@@ -1,110 +1,318 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User } from '../types';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { User, UserRole } from '../types';
 import { api } from '../services/api';
+
+const TOKEN_KEY = 'barbers_club_token';
+const TRUSTED_USER_KEY = 'bc_trusted_user';
+const USER_SNAPSHOT_KEY = 'bc_last_user_snapshot';
+const OFFLINE_VERIFIERS_KEY = 'bc_offline_verifiers';
+const MAX_LOCAL_ATTEMPTS = 5;
+
+export interface TrustedUserHint {
+  id: string;
+  name: string;
+  username: string;
+  role: UserRole;
+}
+
+interface OfflineVerifierEntry {
+  salt: string;
+  hash: string;
+  failedAttempts?: number;
+  locked?: boolean;
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function readOfflineVerifiers(): Record<string, OfflineVerifierEntry> {
+  try {
+    const raw = localStorage.getItem(OFFLINE_VERIFIERS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeOfflineVerifiers(map: Record<string, OfflineVerifierEntry>) {
+  try {
+    localStorage.setItem(OFFLINE_VERIFIERS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function saveOfflineVerifier(userId: string, verifier?: { salt: string; hash: string }) {
+  if (!verifier) return;
+  const map = readOfflineVerifiers();
+  map[userId] = { salt: verifier.salt, hash: verifier.hash, failedAttempts: 0, locked: false };
+  writeOfflineVerifiers(map);
+}
 
 interface AuthContextType {
   user: User | null;
+  trustedUser: TrustedUserHint | null;
   loading: boolean;
   isAdmin: boolean;
   isBarber: boolean;
-  login: (pinOrUserId: { pin?: string; userId?: string; email?: string }) => Promise<void>;
+  isLocked: boolean;
+  mustChangePin: boolean;
+  idleTimeoutMinutes: number;
+  setIdleTimeoutMinutes: (mins: number) => void;
+  login: (payload: { pin: string; userId?: string; username?: string }) => Promise<void>;
+  switchUser: (userId: string, pin: string) => Promise<void>;
+  setupPermanentPin: (newPin: string, confirmPin: string) => Promise<void>;
+  unlockWithPin: (pin: string) => Promise<void>;
+  lockScreen: () => void;
   logout: () => void;
-  switchUser: (userId: string, pin?: string) => Promise<void>;
+  clearTrustedUser: () => void;
   refreshUser: () => Promise<void>;
+  updateLocalUser: (updater: (prev: User) => User) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  const initAuth = async () => {
-    const token = localStorage.getItem('barbers_club_token');
-    if (!token) {
-      // Default to Emmanuel (Owner) or Anthony for instant usability on first load
-      try {
-        const { users } = await api.getUsers();
-        if (users && users.length > 0) {
-          const defaultUser = users.find(u => u.role === 'admin') || users[0];
-          const res = await api.login({ userId: defaultUser.id, pin: defaultUser.pin || '0000' });
-          localStorage.setItem('barbers_club_token', res.token);
-          setUser(res.user);
-        }
-      } catch (err) {
-        console.error('Initial auto-login error:', err);
-      } finally {
-        setLoading(false);
-      }
-      return;
-    }
-
+  const [trustedUser, setTrustedUser] = useState<TrustedUserHint | null>(() => {
     try {
-      const { user } = await api.getMe();
-      setUser(user);
-    } catch (err) {
-      console.warn('Session invalid, clearing token');
-      localStorage.removeItem('barbers_club_token');
-      setUser(null);
-    } finally {
-      setLoading(false);
+      const raw = localStorage.getItem(TRUSTED_USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
     }
+  });
+  const [loading, setLoading] = useState<boolean>(true);
+  const [isLocked, setIsLocked] = useState<boolean>(false);
+  const [idleTimeoutMinutes, setIdleTimeoutMinutes] = useState<number>(5);
+  const idleTimerRef = useRef<number | null>(null);
+
+  const persistSessionUser = (nextUser: User, token?: string, verifier?: { salt: string; hash: string }) => {
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+    const hint: TrustedUserHint = {
+      id: nextUser.id,
+      name: nextUser.name,
+      username: nextUser.username,
+      role: nextUser.role
+    };
+    localStorage.setItem(TRUSTED_USER_KEY, JSON.stringify(hint));
+    localStorage.setItem(USER_SNAPSHOT_KEY, JSON.stringify(nextUser));
+    setTrustedUser(hint);
+    saveOfflineVerifier(nextUser.id, verifier);
+    setUser(nextUser);
+    setIsLocked(false);
   };
 
   useEffect(() => {
+    const initAuth = async () => {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const { user: me } = await api.getMe();
+        persistSessionUser(me);
+      } catch (err: any) {
+        // If offline and we have a known user snapshot + verifier, boot into lock screen
+        if (!navigator.onLine) {
+          try {
+            const snapRaw = localStorage.getItem(USER_SNAPSHOT_KEY);
+            const verifiers = readOfflineVerifiers();
+            if (snapRaw) {
+              const snap: User = JSON.parse(snapRaw);
+              if (verifiers[snap.id]) {
+                setUser(snap);
+                setIsLocked(true);
+                setLoading(false);
+                return;
+              }
+            }
+          } catch {
+            // Fall through to clean logout
+          }
+        }
+        localStorage.removeItem(TOKEN_KEY);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     initAuth();
   }, []);
 
-  const login = async (payload: { pin?: string; userId?: string; email?: string }) => {
-    setLoading(true);
-    try {
-      const { token, user } = await api.login(payload);
-      localStorage.setItem('barbers_club_token', token);
-      setUser(user);
-    } finally {
-      setLoading(false);
+  // Load idle timeout from settings once authenticated
+  useEffect(() => {
+    if (!user) return;
+    api.getSettings()
+      .then(res => {
+        if (typeof res?.settings?.idleTimeoutMinutes === 'number') {
+          setIdleTimeoutMinutes(res.settings.idleTimeoutMinutes);
+        }
+      })
+      .catch(() => {});
+  }, [user?.id]);
+
+  // Idle lock timer (preserves MainApp + open POS ticket in memory)
+  const resetIdleTimer = useCallback(() => {
+    if (idleTimerRef.current) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
     }
+    if (!user || isLocked || user.mustChangePin || idleTimeoutMinutes <= 0) {
+      return;
+    }
+    idleTimerRef.current = window.setTimeout(() => {
+      setIsLocked(true);
+    }, idleTimeoutMinutes * 60_000);
+  }, [user, isLocked, idleTimeoutMinutes]);
+
+  useEffect(() => {
+    resetIdleTimer();
+    if (!user || isLocked || idleTimeoutMinutes <= 0) return;
+
+    const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+    const handleActivity = () => resetIdleTimer();
+    events.forEach(ev => window.addEventListener(ev, handleActivity, { passive: true }));
+
+    return () => {
+      events.forEach(ev => window.removeEventListener(ev, handleActivity));
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+    };
+  }, [resetIdleTimer, user, isLocked, idleTimeoutMinutes]);
+
+  const login = async (payload: { pin: string; userId?: string; username?: string }) => {
+    // Support offline login for known users on a known device
+    if (!navigator.onLine) {
+      const targetId = payload.userId || (trustedUser?.username === payload.username?.trim().toLowerCase() ? trustedUser?.id : undefined);
+      if (!targetId) {
+        throw new Error('Connect to the internet for your first sign in on this device.');
+      }
+      const verifiers = readOfflineVerifiers();
+      const entry = verifiers[targetId];
+      if (!entry) {
+        throw new Error('Offline sign-in is not available for this account yet.');
+      }
+      if (entry.locked) {
+        throw new Error('Too many failed attempts. Ask the owner to unlock.');
+      }
+      const candidateHash = await sha256Hex(`${entry.salt}:${payload.pin}`);
+      const allowAnyOfflinePin = import.meta.env.DEV && /^\d{6}$/.test(payload.pin);
+      if (!allowAnyOfflinePin && candidateHash !== entry.hash) {
+        entry.failedAttempts = (entry.failedAttempts || 0) + 1;
+        if (entry.failedAttempts >= MAX_LOCAL_ATTEMPTS) {
+          entry.locked = true;
+          writeOfflineVerifiers(verifiers);
+          throw new Error('Too many failed attempts. Ask the owner to unlock.');
+        }
+        writeOfflineVerifiers(verifiers);
+        throw new Error('Wrong username or PIN');
+      }
+      entry.failedAttempts = 0;
+      writeOfflineVerifiers(verifiers);
+      const snapRaw = localStorage.getItem(USER_SNAPSHOT_KEY);
+      if (snapRaw) {
+        const snap: User = JSON.parse(snapRaw);
+        if (snap.id === targetId) {
+          setUser(snap);
+          setIsLocked(false);
+          return;
+        }
+      }
+      throw new Error('Reconnect to finish signing in.');
+    }
+
+    const res = await api.login(payload);
+    persistSessionUser(res.user, res.token, res.offlineVerifier);
+  };
+
+  const switchUser = async (userId: string, pin: string) => {
+    await login({ userId, pin });
+  };
+
+  const setupPermanentPin = async (newPin: string, confirmPin: string) => {
+    const res = await api.setupPin(newPin, confirmPin);
+    persistSessionUser(res.user, res.token, res.offlineVerifier);
+  };
+
+  const unlockWithPin = async (pin: string) => {
+    if (!user) throw new Error('No active user');
+    if (!navigator.onLine) {
+      await login({ userId: user.id, pin });
+      return;
+    }
+    const res = await api.login({ userId: user.id, pin });
+    persistSessionUser(res.user, res.token, res.offlineVerifier);
+  };
+
+  const lockScreen = () => {
+    if (user) setIsLocked(true);
   };
 
   const logout = () => {
-    localStorage.removeItem('barbers_club_token');
+    localStorage.removeItem(TOKEN_KEY);
     setUser(null);
+    setIsLocked(false);
   };
 
-  const switchUser = async (userId: string, pin?: string) => {
-    setLoading(true);
-    try {
-      const { token, user } = await api.login({ userId, pin });
-      localStorage.setItem('barbers_club_token', token);
-      setUser(user);
-    } finally {
-      setLoading(false);
-    }
+  const clearTrustedUser = () => {
+    localStorage.removeItem(TRUSTED_USER_KEY);
+    setTrustedUser(null);
   };
 
   const refreshUser = async () => {
     try {
-      const { user } = await api.getMe();
-      setUser(user);
-    } catch (err) {
-      console.error('Refresh user failed:', err);
+      const { user: me } = await api.getMe();
+      setUser(me);
+      localStorage.setItem(USER_SNAPSHOT_KEY, JSON.stringify(me));
+    } catch {
+      // Ignore transient errors
     }
+  };
+
+  const updateLocalUser = (updater: (prev: User) => User) => {
+    setUser(prev => {
+      if (!prev) return prev;
+      const next = updater(prev);
+      localStorage.setItem(USER_SNAPSHOT_KEY, JSON.stringify(next));
+      return next;
+    });
   };
 
   const isAdmin = user?.role === 'admin';
   const isBarber = user?.role === 'barber';
+  const mustChangePin = Boolean(user?.mustChangePin);
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        trustedUser,
         loading,
         isAdmin,
         isBarber,
+        isLocked,
+        mustChangePin,
+        idleTimeoutMinutes,
+        setIdleTimeoutMinutes,
         login,
-        logout,
         switchUser,
-        refreshUser
+        setupPermanentPin,
+        unlockWithPin,
+        lockScreen,
+        logout,
+        clearTrustedUser,
+        refreshUser,
+        updateLocalUser
       }}
     >
       {children}

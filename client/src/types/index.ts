@@ -1,5 +1,5 @@
 export type UserRole = 'admin' | 'barber';
-export type UserStatus = 'active' | 'inactive';
+export type UserStatus = 'invited' | 'active' | 'locked' | 'inactive';
 export type PaymentMethod = 'cash' | 'transfer';
 export type TransactionStatus = 'completed' | 'voided';
 export type CommissionType = 'percentage' | 'fixed';
@@ -7,13 +7,18 @@ export type CommissionType = 'percentage' | 'fixed';
 export interface User {
   id: string;
   name: string;
+  username: string;
   email?: string;
-  pin: string;
   role: UserRole;
   status: UserStatus;
   phone?: string;
   commissionType?: CommissionType;
   commissionRate?: number;
+  favoriteServiceIds?: string[];
+  lastPaymentMethod?: PaymentMethod;
+  mustChangePin?: boolean;
+  failedPinAttempts?: number;
+  lockedAt?: string | null;
   salesCount?: number;
   totalRevenue?: number;
   avgSale?: number;
@@ -65,7 +70,20 @@ export interface Transaction {
 export interface AuditLog {
   id: string;
   transactionId: string;
-  action: 'create' | 'edit' | 'void' | 'override';
+  action:
+    | 'create'
+    | 'edit'
+    | 'void'
+    | 'override'
+    | 'pin_reset'
+    | 'login_lockout'
+    | 'account_unlock'
+    | 'role_change'
+    | 'staff_deactivate'
+    | 'staff_reactivate'
+    | 'staff_create'
+    | 'pin_setup'
+    | string;
   previousValue: any;
   newValue: any;
   changedBy: string;
@@ -92,6 +110,7 @@ export interface Settings {
   enableCommissionTracking: boolean;
   requireOverrideReason: boolean;
   allowBarberVoidRecentMinutes: number;
+  idleTimeoutMinutes?: number;
 }
 
 export type DateRangePreset =

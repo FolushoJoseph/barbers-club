@@ -4,6 +4,7 @@ import { useOffline } from '../../context/OfflineContext';
 import { api } from '../../services/api';
 import { Service, User, Transaction } from '../../types';
 import { Naira } from '../common/Naira';
+import { ReceiptModal } from '../common/ReceiptModal';
 import { useDeviceSimulator } from '../common/DeviceSimulator';
 import { Sheet, Button, Skeleton, EmptyState, Alert, useToast } from '../ui';
 import {
@@ -43,7 +44,7 @@ interface NewSaleViewProps {
 }
 
 export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel }) => {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, updateLocalUser } = useAuth();
   const { isOnline, queueSale, removeQueuedSale } = useOffline();
   const { isMobile, isTablet, isDesktop, isPortrait } = useDeviceSimulator();
   const { showToast } = useToast();
@@ -53,12 +54,16 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
   const [servicesLoading, setServicesLoading] = useState(true);
   const [servicesError, setServicesError] = useState('');
   const [activeBarbers, setActiveBarbers] = useState<User[]>([]);
+  const [showBarberPicker, setShowBarberPicker] = useState(false);
   const [selectedBarberId, setSelectedBarberId] = useState<string>(() => {
     return localStorage.getItem(LAST_BARBER_KEY) || user?.id || '';
   });
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
+    if (user?.favoriteServiceIds && user.favoriteServiceIds.length > 0) {
+      return user.favoriteServiceIds;
+    }
     try {
       const saved = localStorage.getItem(PINNED_SERVICES_KEY);
       return saved ? JSON.parse(saved) : [];
@@ -68,12 +73,16 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
   });
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'transfer'>(() => {
+    if (user?.lastPaymentMethod === 'transfer' || user?.lastPaymentMethod === 'cash') {
+      return user.lastPaymentMethod;
+    }
     const saved = localStorage.getItem(LAST_PAYMENT_KEY);
     return saved === 'transfer' ? 'transfer' : 'cash';
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showMobileDrawer, setShowMobileDrawer] = useState(false);
+  const [receiptSale, setReceiptSale] = useState<Transaction | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const firstTileRef = useRef<HTMLButtonElement>(null);
@@ -119,21 +128,36 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
   }, [isAdmin, user]);
 
   useEffect(() => {
-    if (user && !selectedBarberId) {
-      setSelectedBarberId(user.id);
+    if (user) {
+      if (!isAdmin) {
+        setSelectedBarberId(user.id);
+      } else if (!selectedBarberId) {
+        setSelectedBarberId(user.id);
+      }
+      if (user.favoriteServiceIds && user.favoriteServiceIds.length > 0) {
+        setPinnedIds(user.favoriteServiceIds);
+      }
+      if (user.lastPaymentMethod === 'cash' || user.lastPaymentMethod === 'transfer') {
+        setPaymentMethod(user.lastPaymentMethod);
+      }
     }
-  }, [user, selectedBarberId]);
+  }, [user?.id, isAdmin]);
 
-  // Persist remembered barber & payment method per device
+  // Persist remembered barber & payment method per device + user
   useEffect(() => {
-    if (selectedBarberId) {
+    if (selectedBarberId && isAdmin) {
       localStorage.setItem(LAST_BARBER_KEY, selectedBarberId);
     }
-  }, [selectedBarberId]);
+  }, [selectedBarberId, isAdmin]);
 
-  useEffect(() => {
-    localStorage.setItem(LAST_PAYMENT_KEY, paymentMethod);
-  }, [paymentMethod]);
+  const handleSelectPaymentMethod = (method: 'cash' | 'transfer') => {
+    setPaymentMethod(method);
+    localStorage.setItem(LAST_PAYMENT_KEY, method);
+    if (user && isOnline) {
+      updateLocalUser(prev => ({ ...prev, lastPaymentMethod: method }));
+      api.updatePreferences({ lastPaymentMethod: method }).catch(() => {});
+    }
+  };
 
   const togglePinFavourite = (e: React.MouseEvent, serviceId: string) => {
     e.stopPropagation();
@@ -149,6 +173,10 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
         next = [...prev, serviceId];
       }
       localStorage.setItem(PINNED_SERVICES_KEY, JSON.stringify(next));
+      if (user && isOnline) {
+        updateLocalUser(u => ({ ...u, favoriteServiceIds: next }));
+        api.updatePreferences({ favoriteServiceIds: next }).catch(() => {});
+      }
       return next;
     });
   };
@@ -306,6 +334,25 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
       });
     };
 
+    const optimisticSale: Transaction = {
+      id: 'PENDING',
+      items: itemsPayload.map(i => ({ ...i, total: i.unitPrice * i.quantity })),
+      totalAmount: recordedAmount,
+      employeeId: (isAdmin ? selectedBarberId : user?.id) || '',
+      employeeName: selectedBarberName,
+      paymentMethod,
+      status: 'completed',
+      date: now.toISOString().split('T')[0],
+      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      createdAt: now.toISOString(),
+      createdBy: user?.name || 'Staff',
+      createdById: user?.id || '',
+      lastModifiedAt: now.toISOString(),
+      lastModifiedBy: user?.name || 'Staff',
+      overrideReason: showAdminOverride ? overrideReason.trim() : null,
+      idempotencyKey
+    };
+
     // Optimistic clear + focus return (Section 11.1 & 12)
     handleReset();
     firstTileRef.current?.focus();
@@ -322,6 +369,10 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
             removeQueuedSale(idempotencyKey);
             showToast({ message: 'Sale undone', variant: 'info' });
           }
+        },
+        secondaryAction: {
+          label: 'Receipt',
+          onClick: () => setReceiptSale(optimisticSale)
         }
       });
       return;
@@ -346,6 +397,13 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
             removeQueuedSale(idempotencyKey);
           }
           showToast({ message: 'Sale undone', variant: 'info' });
+        }
+      },
+      secondaryAction: {
+        label: 'Receipt',
+        onClick: async () => {
+          const res = await recordPromise;
+          setReceiptSale(res?.sale || optimisticSale);
         }
       }
     });
@@ -382,14 +440,18 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
   return (
     <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
       {/* Station Header & Staff Selector Bar */}
-      <div className="bg-surface p-4 sm:p-5 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08]  flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
-        <div className="space-y-0.5">
+      <div
+        className={`bg-surface p-4 sm:p-5 rounded-[var(--radius-lg)] border border-border-subtle flex justify-between gap-3 transition-colors ${
+          isMobile ? 'flex-col items-stretch' : 'flex-col md:flex-row md:items-center gap-4'
+        }`}
+      >
+        <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2.5">
-            <h1 className="bc-title-lg text-primary">
+            <h1 className="bc-title-lg text-primary whitespace-nowrap">
               Sell
             </h1>
             {shopLabel && (
-              <span className="px-2 py-0.5 rounded-[var(--radius-sm)] text-xs font-medium bg-surface-hover text-secondary border border-border-subtle">
+              <span className="px-2 py-0.5 rounded-[var(--radius-sm)] text-xs font-medium bg-surface-hover text-secondary border border-border-subtle whitespace-nowrap">
                 {shopLabel}
               </span>
             )}
@@ -399,106 +461,69 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
           </p>
         </div>
 
-        {/* Serving Barber Quick Chips */}
-        <div className="flex items-center space-x-2 overflow-x-auto pb-1 md:pb-0">
-          <span className="text-xs uppercase font-bold text-muted whitespace-nowrap hidden sm:inline">
-            Serving Barber:
-          </span>
+        {/* Serving Barber: auto-selected, compact/secondary */}
+        <div className={`flex flex-col gap-2 ${isMobile ? 'items-stretch' : 'items-start md:items-end'}`}>
           {isAdmin && activeBarbers.length > 0 ? (
-            <div className="flex items-center space-x-1.5">
-              {activeBarbers.map(b => {
-                const isSelected = selectedBarberId === b.id;
-                return (
-                  <button
-                    key={b.id}
-                    onClick={() => setSelectedBarberId(b.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 stage-press ${
-                      isSelected
-                        ? 'bg-action-primary text-action-primary-text  ring-1 ring-amber-400'
-                        : 'bg-slate-100 dark:bg-white/[0.04] text-secondary hover:bg-slate-200 dark:hover:bg-white/[0.08]'
-                    }`}
-                  >
-                    <span className="w-4 h-4 rounded-full bg-black/15 text-xs flex items-center justify-center font-bold">
-                      {b.name.charAt(0)}
-                    </span>
-                    <span>{b.name}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <>
+              <button
+                type="button"
+                onClick={() => setShowBarberPicker(prev => !prev)}
+                aria-expanded={showBarberPicker}
+                className={`min-h-[44px] px-3 py-1.5 rounded-[var(--radius-md)] bg-page border border-border-subtle hover:border-accent-border text-xs font-semibold text-primary inline-flex items-center gap-2 transition-colors whitespace-nowrap ${
+                  isMobile ? 'w-full justify-between' : ''
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-action-primary text-action-primary-text text-xs flex items-center justify-center font-bold shrink-0">
+                    {selectedBarberName.charAt(0)}
+                  </span>
+                  <span>Barber: {selectedBarberName}</span>
+                </span>
+                <span className="text-accent-text font-bold">{showBarberPicker ? 'Done' : 'Change'}</span>
+              </button>
+              {showBarberPicker && (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {activeBarbers.map(b => {
+                    const isSelected = selectedBarberId === b.id;
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setSelectedBarberId(b.id);
+                          setShowBarberPicker(false);
+                        }}
+                        className={`min-h-[40px] px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-bold transition-colors flex items-center gap-1.5 stage-press ${
+                          isSelected
+                            ? 'bg-accent-subtle border-2 border-accent-border text-primary'
+                            : 'bg-surface border border-border-subtle text-secondary hover:bg-surface-hover hover:text-primary'
+                        }`}
+                      >
+                        <span>{b.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           ) : (
-            <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.06]">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-md)] bg-page border border-border-subtle">
               <div className="w-5 h-5 rounded-full bg-action-primary text-action-primary-text text-xs font-bold flex items-center justify-center">
                 {user?.name.charAt(0) || 'B'}
               </div>
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {user?.name || 'Anthony'}
-              </span>
-              <span className="text-xs uppercase font-bold text-success-text bg-success-bg px-1.5 py-0.5 rounded-md">
-                Active
+              <span className="text-xs font-semibold text-secondary">
+                {user?.name || 'Barber'}
               </span>
             </div>
           )}
-        </div>
-      </div>
-
-      {/* Search & Category Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div className="relative sm:w-64 shrink-0">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            ref={searchInputRef}
-            type="search"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search services..."
-            aria-label="Search services"
-            className="bc-input w-full min-h-[44px] pl-9 pr-8 py-2 text-sm bg-surface text-primary border border-border-strong rounded-[var(--radius-md)] placeholder:text-muted"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear service search"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-muted hover:text-primary rounded-[var(--radius-sm)]"
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-          {categories.map(c => {
-            const isActive = selectedCategory === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setSelectedCategory(c.id)}
-                className={`min-h-[44px] px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-bold whitespace-nowrap transition-colors stage-press flex items-center gap-1.5 ${
-                  isActive
-                    ? 'bg-accent-subtle border-2 border-action-primary text-primary'
-                    : 'bg-surface text-secondary hover:bg-surface-hover hover:text-primary border border-border-subtle'
-                }`}
-              >
-                <span>{c.label}</span>
-                <span className={`text-xs px-1.5 py-0.5 rounded-[var(--radius-sm)] ${isActive ? 'bg-action-primary text-action-primary-text' : 'bg-surface-hover text-muted'}`}>
-                  {c.count}
-                </span>
-              </button>
-            );
-          })}
         </div>
       </div>
 
       {/* Main Split: Fluid Catalogue + Fixed-width Ticket (340px tablet landscape, 380px desktop) */}
       <div className={showSideTicket ? 'flex items-start gap-5' : 'space-y-4'}>
-        {/* Left Column: Service Catalog Cards */}
-        <div className={showSideTicket ? 'flex-1 min-w-0 space-y-4' : 'w-full space-y-4 pb-24'}>
+        {/* Left Column: Favourites Primary, Search & Categories Secondary */}
+        <div className={showSideTicket ? 'flex-1 min-w-0 space-y-4' : 'w-full space-y-4 pb-32'}>
           {servicesError && (
             <Alert
               variant="danger"
@@ -515,13 +540,13 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
             </div>
           )}
 
-          {/* Pinned Favourites (up to 8) */}
+          {/* Primary: Pinned Favourites (up to 8) */}
           {!servicesLoading && pinnedServices.length > 0 && selectedCategory === 'all' && !searchQuery.trim() && (
             <section aria-label="Favourites" className="space-y-2">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold text-muted flex items-center gap-1.5">
-                  <Star size={14} className="text-accent-text" aria-hidden="true" />
-                  <span>Favourites ({pinnedServices.length}/{MAX_PINNED_FAVOURITES})</span>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <Star size={14} className="text-accent-text fill-current" aria-hidden="true" />
+                  <span>Favourites</span>
                 </h2>
               </div>
               <div className={`grid gap-2 ${isMobile ? 'grid-cols-2' : isTablet ? 'grid-cols-3' : 'grid-cols-3 xl:grid-cols-4'}`}>
@@ -533,7 +558,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                       key={`fav-${service.id}`}
                       className={`relative rounded-[var(--radius-md)] border transition-colors ${
                         qtyInCart > 0
-                          ? 'border-2 border-action-primary bg-accent-subtle'
+                          ? 'border-2 border-accent-border bg-accent-subtle'
                           : 'border-border-subtle bg-surface hover:bg-surface-hover'
                       }`}
                     >
@@ -573,6 +598,75 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
             </section>
           )}
 
+          {/* Secondary: Search & Category Filter */}
+          <div
+            className={`pt-1 flex gap-2 ${
+              isMobile ? 'flex-row items-center' : 'flex-col sm:flex-row sm:items-center'
+            }`}
+          >
+            <div className={`relative ${isMobile ? 'flex-1 min-w-0' : 'sm:w-56 shrink-0'}`}>
+              <Search
+                size={15}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search services..."
+                aria-label="Search services"
+                className="bc-input w-full min-h-[44px] pl-9 pr-8 py-2 text-sm bg-surface text-primary border border-border-subtle rounded-[var(--radius-md)] placeholder:text-muted"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear service search"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-muted hover:text-primary rounded-[var(--radius-sm)]"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {isMobile ? (
+              <select
+                aria-label="Filter by category"
+                value={selectedCategory}
+                onChange={e => setSelectedCategory(e.target.value)}
+                className="bc-input w-40 shrink-0 min-h-[44px] px-3 py-2 text-xs font-semibold bg-surface text-primary border border-border-subtle rounded-[var(--radius-md)]"
+              >
+                {categories.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                {categories.map(c => {
+                  const isActive = selectedCategory === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(c.id)}
+                      className={`min-h-[40px] px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold whitespace-nowrap transition-colors stage-press flex items-center gap-1.5 ${
+                        isActive
+                          ? 'bg-accent-subtle border border-accent-border text-primary font-bold'
+                          : 'bg-surface text-secondary hover:bg-surface-hover hover:text-primary border border-border-subtle'
+                      }`}
+                    >
+                      <span>{c.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           {!servicesLoading && filteredServices.length > 0 && (
             <section aria-label="All services" className="space-y-2">
               {pinnedServices.length > 0 && selectedCategory === 'all' && !searchQuery.trim() && (
@@ -589,7 +683,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                       key={service.id}
                       className={`relative rounded-[var(--radius-md)] border transition-colors ${
                         qtyInCart > 0
-                          ? 'border-2 border-action-primary bg-accent-subtle'
+                          ? 'border-2 border-accent-border bg-accent-subtle'
                           : 'border-border-subtle bg-surface hover:bg-surface-hover'
                       }`}
                     >
@@ -756,7 +850,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                   variant="secondary"
                   size="pos"
                   selected={paymentMethod === 'cash'}
-                  onClick={() => setPaymentMethod('cash')}
+                  onClick={() => handleSelectPaymentMethod('cash')}
                   leftIcon={<Banknote size={18} />}
                 >
                   Cash
@@ -765,7 +859,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                   variant="secondary"
                   size="pos"
                   selected={paymentMethod === 'transfer'}
-                  onClick={() => setPaymentMethod('transfer')}
+                  onClick={() => handleSelectPaymentMethod('transfer')}
                   leftIcon={<CreditCard size={18} />}
                 >
                   Transfer
@@ -786,9 +880,9 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                 </button>
 
                 {showAdminOverride && (
-                  <div className="mt-2.5 p-3 bg-amber-500/10 border border-amber-500/20 rounded-[var(--radius-lg)] space-y-2 text-xs">
+                  <div className="mt-2.5 p-3 bg-accent-subtle border border-accent-border rounded-[var(--radius-lg)] space-y-2 text-xs">
                     <div>
-                      <label className="text-xs font-bold text-amber-700 dark:text-amber-300 block">
+                      <label className="text-xs font-bold text-accent-text block">
                         Custom Amount (₦)
                       </label>
                       <input
@@ -796,11 +890,11 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                         placeholder={String(calculatedSubtotal)}
                         value={customTotalAmount}
                         onChange={e => setCustomTotalAmount(e.target.value)}
-                        className="w-full mt-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-amber-500/30 rounded-xl"
+                        className="w-full mt-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-accent-border rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-bold text-amber-700 dark:text-amber-300 block">
+                      <label className="text-xs font-bold text-accent-text block">
                         Override Reason (Mandatory)
                       </label>
                       <input
@@ -808,7 +902,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                         placeholder="e.g. VIP discount"
                         value={overrideReason}
                         onChange={e => setOverrideReason(e.target.value)}
-                        className="w-full mt-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-amber-500/30 rounded-xl"
+                        className="w-full mt-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-accent-border rounded-xl"
                       />
                     </div>
                   </div>
@@ -865,19 +959,19 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
           COMPACT / PORTRAIT TABLET FLOATING CHECKOUT BAR & SHEET
           ========================================================================= */}
       {!showSideTicket && cart.length > 0 && (
-        <div className="fixed bottom-16 left-0 right-0 z-[var(--z-nav)] px-3.5 pb-2 pointer-events-none">
+        <div className="fixed bottom-[74px] left-0 right-0 z-[var(--z-nav)] px-3.5 pb-2 pointer-events-none">
           <div className="max-w-md mx-auto pointer-events-auto">
             <Button
               variant="primary"
               size="pos"
               onClick={() => setShowMobileDrawer(true)}
+              rightIcon={<ChevronUp size={18} aria-hidden="true" />}
               className="w-full justify-between shadow-[var(--elevation-overlay)]"
             >
-              <span className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-2">
                 <span>Review · {totalItemsCount} {totalItemsCount === 1 ? 'item' : 'items'} ·</span>
                 <Naira amount={finalTotal} symbolClassName="text-action-primary-text" className="text-action-primary-text" />
               </span>
-              <ChevronUp size={18} aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -939,7 +1033,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                 variant="secondary"
                 size="pos"
                 selected={paymentMethod === 'cash'}
-                onClick={() => setPaymentMethod('cash')}
+                onClick={() => handleSelectPaymentMethod('cash')}
                 leftIcon={<Banknote size={18} />}
               >
                 Cash
@@ -948,7 +1042,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                 variant="secondary"
                 size="pos"
                 selected={paymentMethod === 'transfer'}
-                onClick={() => setPaymentMethod('transfer')}
+                onClick={() => handleSelectPaymentMethod('transfer')}
                 leftIcon={<CreditCard size={18} />}
               >
                 Transfer
@@ -970,11 +1064,21 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
               leftIcon={<CheckCircle2 size={18} />}
               className="w-full"
             >
-              Record sale
+              <span className="inline-flex items-center gap-1.5">
+                <span>Record sale ·</span>
+                <Naira amount={finalTotal} symbolClassName="text-action-primary-text font-bold" className="text-action-primary-text font-bold" />
+              </span>
             </Button>
           </div>
         </div>
       </Sheet>
+
+      <ReceiptModal
+        isOpen={Boolean(receiptSale)}
+        onClose={() => setReceiptSale(null)}
+        sale={receiptSale}
+        onRecordAnother={() => setReceiptSale(null)}
+      />
     </div>
   );
 };

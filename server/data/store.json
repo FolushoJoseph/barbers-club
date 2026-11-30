@@ -3,10 +3,23 @@
     {
       "id": "usr-owner-01",
       "name": "Emmanuel (Owner)",
+      "username": "emmanuel",
       "email": "owner@barbersclub.com",
-      "pin": "0000",
+      "pinHash": "$2b$10$fEp/SXc5T.HGbVkUI7AYAePvjpYyHVvZYE6vkZueynJ2JFLUWdpJC",
       "role": "admin",
       "status": "active",
+      "mustChangePin": false,
+      "failedPinAttempts": 0,
+      "lockedAt": null,
+      "tokenVersion": 1,
+      "favoriteServiceIds": [
+        "srv-01",
+        "srv-02",
+        "srv-03",
+        "srv-04",
+        "srv-05"
+      ],
+      "lastPaymentMethod": "cash",
       "phone": "+234 803 123 4567",
       "commissionType": "percentage",
       "commissionRate": 0,
@@ -15,10 +28,23 @@
     {
       "id": "usr-barber-01",
       "name": "Anthony",
+      "username": "anthony",
       "email": "anthony@barbersclub.com",
-      "pin": "1111",
+      "pinHash": "$2b$10$FFZBIRJ/5sh1oLGZLp7NleRSFl3KoSojDpGed7Q/J/wJTSABUU6lO",
       "role": "barber",
       "status": "active",
+      "mustChangePin": false,
+      "failedPinAttempts": 0,
+      "lockedAt": null,
+      "tokenVersion": 1,
+      "favoriteServiceIds": [
+        "srv-01",
+        "srv-02",
+        "srv-03",
+        "srv-04",
+        "srv-05"
+      ],
+      "lastPaymentMethod": "cash",
       "phone": "+234 802 987 6543",
       "commissionType": "percentage",
       "commissionRate": 40,
@@ -27,10 +53,23 @@
     {
       "id": "usr-barber-02",
       "name": "Samuel",
+      "username": "samuel",
       "email": "samuel@barbersclub.com",
-      "pin": "2222",
+      "pinHash": "$2b$10$aj5OSw6B049OcBFxTxIkceNCcesFVQa8E3NmfV9HFqMWf81SVcypW",
       "role": "barber",
       "status": "active",
+      "mustChangePin": false,
+      "failedPinAttempts": 0,
+      "lockedAt": null,
+      "tokenVersion": 1,
+      "favoriteServiceIds": [
+        "srv-01",
+        "srv-02",
+        "srv-03",
+        "srv-04",
+        "srv-05"
+      ],
+      "lastPaymentMethod": "cash",
       "phone": "+234 805 234 5678",
       "commissionType": "percentage",
       "commissionRate": 40,
@@ -39,10 +78,23 @@
     {
       "id": "usr-barber-03",
       "name": "Chidi",
+      "username": "chidi",
       "email": "chidi@barbersclub.com",
-      "pin": "3333",
+      "pinHash": "$2b$10$AD5G/KIaryFNp.0DwodWT.74CBazXjFNhYTmmL8279eLi67Bhxbo6",
       "role": "barber",
       "status": "active",
+      "mustChangePin": false,
+      "failedPinAttempts": 0,
+      "lockedAt": null,
+      "tokenVersion": 1,
+      "favoriteServiceIds": [
+        "srv-01",
+        "srv-02",
+        "srv-03",
+        "srv-04",
+        "srv-05"
+      ],
+      "lastPaymentMethod": "cash",
       "phone": "+234 807 345 6789",
       "commissionType": "percentage",
       "commissionRate": 40,
@@ -4112,152 +4164,6 @@
       "overrideReason": null,
       "voidReason": null,
       "idempotencyKey": "seed-idemp-BC-000342"
-    },
-    {
-      "id": "BC-000343",
-      "items": [
-        {
-          "serviceId": "srv-01",
-          "serviceName": "Regular Haircut",
-          "unitPrice": 1000,
-          "quantity": 1,
-          "total": 1000
-        },
-        {
-          "serviceId": "srv-03",
-          "serviceName": "Shaving / Carving",
-          "unitPrice": 500,
-          "quantity": 1,
-          "total": 500
-        }
-      ],
-      "totalAmount": 1500,
-      "employeeId": "usr-barber-01",
-      "employeeName": "Anthony",
-      "paymentMethod": "transfer",
-      "status": "voided",
-      "date": "2026-11-22",
-      "time": "3:40 AM",
-      "createdAt": "2026-11-22T02:40:38.702Z",
-      "createdBy": "Anthony",
-      "createdById": "usr-barber-01",
-      "lastModifiedAt": "2026-11-22T02:40:38.819Z",
-      "lastModifiedBy": "Emmanuel (Owner)",
-      "overrideReason": null,
-      "voidReason": "Customer card declined / transaction cancelled",
-      "idempotencyKey": "test-idemp-1795315238698",
-      "voidedAt": "2026-11-22T02:40:38.819Z",
-      "voidedBy": "Emmanuel (Owner)"
-    },
-    {
-      "id": "BC-000344",
-      "items": [
-        {
-          "serviceId": "srv-02",
-          "serviceName": "Kids Cut",
-          "unitPrice": 500,
-          "quantity": 1,
-          "total": 500
-        }
-      ],
-      "totalAmount": 500,
-      "employeeId": "usr-barber-03",
-      "employeeName": "Chidi",
-      "paymentMethod": "cash",
-      "status": "completed",
-      "date": "2026-11-22",
-      "time": "3:56 AM",
-      "createdAt": "2026-11-22T02:56:34.015Z",
-      "createdBy": "Chidi",
-      "createdById": "usr-barber-03",
-      "lastModifiedAt": "2026-11-22T02:56:34.015Z",
-      "lastModifiedBy": "Chidi",
-      "overrideReason": null,
-      "voidReason": null,
-      "idempotencyKey": "sale-1795316194008-p5xd7gg"
-    },
-    {
-      "id": "BC-000345",
-      "items": [
-        {
-          "serviceId": "srv-01",
-          "serviceName": "Regular Haircut",
-          "unitPrice": 1000,
-          "quantity": 4,
-          "total": 4000
-        }
-      ],
-      "totalAmount": 4000,
-      "employeeId": "usr-owner-01",
-      "employeeName": "Emmanuel (Owner)",
-      "paymentMethod": "transfer",
-      "status": "completed",
-      "date": "2026-11-22",
-      "time": "4:44 AM",
-      "createdAt": "2026-11-22T03:44:55.085Z",
-      "createdBy": "Emmanuel (Owner)",
-      "createdById": "usr-owner-01",
-      "lastModifiedAt": "2026-11-22T03:44:55.085Z",
-      "lastModifiedBy": "Emmanuel (Owner)",
-      "overrideReason": null,
-      "voidReason": null,
-      "idempotencyKey": "sale-1795319095047-pejnk9c"
-    },
-    {
-      "id": "BC-000346",
-      "items": [
-        {
-          "serviceId": "srv-01",
-          "serviceName": "Regular Haircut",
-          "unitPrice": 1000,
-          "quantity": 1,
-          "total": 1000
-        }
-      ],
-      "totalAmount": 1000,
-      "employeeId": "usr-owner-01",
-      "employeeName": "Emmanuel (Owner)",
-      "paymentMethod": "cash",
-      "status": "completed",
-      "date": "2026-11-22",
-      "time": "6:04 AM",
-      "createdAt": "2026-11-22T05:04:08.465Z",
-      "createdBy": "Emmanuel (Owner)",
-      "createdById": "usr-owner-01",
-      "lastModifiedAt": "2026-11-22T05:04:08.465Z",
-      "lastModifiedBy": "Emmanuel (Owner)",
-      "overrideReason": null,
-      "voidReason": null,
-      "idempotencyKey": "sale-1795323848434-w50wfnf"
-    },
-    {
-      "id": "BC-000347",
-      "items": [
-        {
-          "serviceId": "srv-01",
-          "serviceName": "Regular Haircut",
-          "unitPrice": 1000,
-          "quantity": 1,
-          "total": 1000
-        }
-      ],
-      "totalAmount": 1000,
-      "employeeId": "usr-owner-01",
-      "employeeName": "Emmanuel (Owner)",
-      "paymentMethod": "cash",
-      "status": "voided",
-      "date": "2026-11-29",
-      "time": "4:20 AM",
-      "createdAt": "2026-11-29T03:20:17.386Z",
-      "createdBy": "Emmanuel (Owner)",
-      "createdById": "usr-owner-01",
-      "lastModifiedAt": "2026-11-29T03:20:17.435Z",
-      "lastModifiedBy": "Emmanuel (Owner)",
-      "overrideReason": null,
-      "voidReason": "Undone from POS",
-      "idempotencyKey": "sale-1795922417370-q8j80kj",
-      "voidedAt": "2026-11-29T03:20:17.435Z",
-      "voidedBy": "Emmanuel (Owner)"
     }
   ],
   "auditLogs": [
@@ -6547,169 +6453,6 @@
       "changedById": "usr-barber-01",
       "reason": "Initial sale recorded",
       "timestamp": "2026-10-31T17:00:00.000Z"
-    },
-    {
-      "id": "aud-BC-000343-1795315238778",
-      "transactionId": "BC-000343",
-      "action": "create",
-      "previousValue": null,
-      "newValue": {
-        "totalAmount": 1500,
-        "paymentMethod": "cash",
-        "barber": "Anthony",
-        "items": "Regular Haircut x1 (₦1000), Shaving / Carving x1 (₦500)"
-      },
-      "changedBy": "Anthony",
-      "changedById": "usr-barber-01",
-      "reason": "Sale recorded",
-      "timestamp": "2026-11-22T02:40:38.702Z"
-    },
-    {
-      "id": "aud-BC-000343-1795315238811",
-      "transactionId": "BC-000343",
-      "action": "edit",
-      "previousValue": {
-        "totalAmount": 1500,
-        "paymentMethod": "cash",
-        "employeeName": "Anthony",
-        "items": [
-          {
-            "serviceId": "srv-01",
-            "serviceName": "Regular Haircut",
-            "unitPrice": 1000,
-            "quantity": 1,
-            "total": 1000
-          },
-          {
-            "serviceId": "srv-03",
-            "serviceName": "Shaving / Carving",
-            "unitPrice": 500,
-            "quantity": 1,
-            "total": 500
-          }
-        ]
-      },
-      "newValue": {
-        "totalAmount": 1500,
-        "paymentMethod": "transfer",
-        "employeeName": "Anthony",
-        "items": [
-          {
-            "serviceId": "srv-01",
-            "serviceName": "Regular Haircut",
-            "unitPrice": 1000,
-            "quantity": 1,
-            "total": 1000
-          },
-          {
-            "serviceId": "srv-03",
-            "serviceName": "Shaving / Carving",
-            "unitPrice": 500,
-            "quantity": 1,
-            "total": 500
-          }
-        ]
-      },
-      "changedBy": "Emmanuel (Owner)",
-      "changedById": "usr-owner-01",
-      "reason": "Customer switched to bank transfer at counter",
-      "timestamp": "2026-11-22T02:40:38.811Z"
-    },
-    {
-      "id": "aud-BC-000343-1795315238819",
-      "transactionId": "BC-000343",
-      "action": "void",
-      "previousValue": {
-        "status": "completed",
-        "totalAmount": 1500
-      },
-      "newValue": {
-        "status": "voided"
-      },
-      "changedBy": "Emmanuel (Owner)",
-      "changedById": "usr-owner-01",
-      "reason": "Customer card declined / transaction cancelled",
-      "timestamp": "2026-11-22T02:40:38.819Z"
-    },
-    {
-      "id": "aud-BC-000344-1795316194083",
-      "transactionId": "BC-000344",
-      "action": "create",
-      "previousValue": null,
-      "newValue": {
-        "totalAmount": 500,
-        "paymentMethod": "cash",
-        "barber": "Chidi",
-        "items": "Kids Cut x1 (₦500)"
-      },
-      "changedBy": "Chidi",
-      "changedById": "usr-barber-03",
-      "reason": "Sale recorded",
-      "timestamp": "2026-11-22T02:56:34.015Z"
-    },
-    {
-      "id": "aud-BC-000345-1795319095090",
-      "transactionId": "BC-000345",
-      "action": "create",
-      "previousValue": null,
-      "newValue": {
-        "totalAmount": 4000,
-        "paymentMethod": "transfer",
-        "barber": "Emmanuel (Owner)",
-        "items": "Regular Haircut x4 (₦1000)"
-      },
-      "changedBy": "Emmanuel (Owner)",
-      "changedById": "usr-owner-01",
-      "reason": "Sale recorded",
-      "timestamp": "2026-11-22T03:44:55.085Z"
-    },
-    {
-      "id": "aud-BC-000346-1795323848482",
-      "transactionId": "BC-000346",
-      "action": "create",
-      "previousValue": null,
-      "newValue": {
-        "totalAmount": 1000,
-        "paymentMethod": "cash",
-        "barber": "Emmanuel (Owner)",
-        "items": "Regular Haircut x1 (₦1000)"
-      },
-      "changedBy": "Emmanuel (Owner)",
-      "changedById": "usr-owner-01",
-      "reason": "Sale recorded",
-      "timestamp": "2026-11-22T05:04:08.465Z"
-    },
-    {
-      "id": "aud-BC-000347-1795922417403",
-      "transactionId": "BC-000347",
-      "action": "create",
-      "previousValue": null,
-      "newValue": {
-        "totalAmount": 1000,
-        "paymentMethod": "cash",
-        "barber": "Emmanuel (Owner)",
-        "items": "Regular Haircut x1 (₦1000)"
-      },
-      "changedBy": "Emmanuel (Owner)",
-      "changedById": "usr-owner-01",
-      "reason": "Sale recorded",
-      "timestamp": "2026-11-29T03:20:17.386Z"
-    },
-    {
-      "id": "aud-BC-000347-1795922417435",
-      "transactionId": "BC-000347",
-      "action": "void",
-      "previousValue": {
-        "status": "completed",
-        "totalAmount": 1000
-      },
-      "newValue": {
-        "status": "voided"
-      },
-      "changedBy": "Emmanuel (Owner)",
-      "changedById": "usr-owner-01",
-      "reason": "Undone from POS",
-      "timestamp": "2026-11-29T03:20:17.435Z"
     }
   ],
   "settings": {
@@ -6718,6 +6461,7 @@
     "defaultCommissionRate": 40,
     "enableCommissionTracking": true,
     "requireOverrideReason": true,
-    "allowBarberVoidRecentMinutes": 0
+    "allowBarberVoidRecentMinutes": 15,
+    "idleTimeoutMinutes": 5
   }
 }

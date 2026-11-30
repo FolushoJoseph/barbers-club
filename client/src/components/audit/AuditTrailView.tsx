@@ -45,9 +45,25 @@ export const AuditTrailView: React.FC = () => {
       case 'void':
         return <span className="px-2 py-0.5 rounded text-xs font-bold bg-danger-bg text-danger-text">Voided</span>;
       case 'override':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/10 text-amber-600">Price Override</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-accent-subtle text-accent-text">Price Override</span>;
+      case 'pin_reset':
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-warning-bg text-warning-text">PIN Reset</span>;
+      case 'pin_setup':
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-success-bg text-success-text">PIN Setup</span>;
+      case 'login_lockout':
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-danger-bg text-danger-text">Account Locked</span>;
+      case 'account_unlock':
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-info-bg text-info-text">Unlocked</span>;
+      case 'staff_create':
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-success-bg text-success-text">Staff Added</span>;
+      case 'role_change':
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-info-bg text-info-text">Role Changed</span>;
+      case 'staff_deactivate':
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-danger-bg text-danger-text">Deactivated</span>;
+      case 'staff_reactivate':
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-success-bg text-success-text">Reactivated</span>;
       default:
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-600">{action}</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-surface-hover text-secondary">{action}</span>;
     }
   };
 
@@ -78,12 +94,12 @@ export const AuditTrailView: React.FC = () => {
               placeholder="Filter by Transaction ID (e.g. BC-000210)..."
               value={searchTxId}
               onChange={e => setSearchTxId(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl text-primary focus:outline-none focus:border-amber-500"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl text-primary focus:outline-none focus:border-accent-border"
             />
           </div>
           <button
             type="submit"
-            className="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl transition-all stage-press"
+            className="px-3.5 py-2 bg-action-primary hover:bg-action-primary-hover text-action-primary-text font-bold rounded-xl transition-all stage-press"
           >
             Filter
           </button>
@@ -94,13 +110,20 @@ export const AuditTrailView: React.FC = () => {
           <select
             value={actionFilter}
             onChange={e => setActionFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-500"
+            className="px-3 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-accent-border"
           >
             <option value="all">All Actions</option>
             <option value="create">Sale Creation</option>
-            <option value="edit">Edits & Updates</option>
+            <option value="edit">Edits &amp; Updates</option>
             <option value="void">Voids</option>
             <option value="override">Price Overrides</option>
+            <option value="pin_reset">PIN Resets</option>
+            <option value="login_lockout">Lockouts</option>
+            <option value="account_unlock">Unlocks</option>
+            <option value="staff_create">Staff Added</option>
+            <option value="role_change">Role Changes</option>
+            <option value="staff_deactivate">Staff Deactivated</option>
+            <option value="staff_reactivate">Staff Reactivated</option>
           </select>
         </div>
       </div>

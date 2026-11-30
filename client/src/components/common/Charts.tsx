@@ -10,7 +10,7 @@ export const RevenueTrendChart: React.FC<RevenueTrendChartProps> = ({ data }) =>
 
   if (!data || data.length === 0) {
     return (
-      <div className="h-48 flex items-center justify-center text-xs text-muted">
+      <div className="h-24 flex items-center justify-center text-xs text-muted">
         No sales data in this date range
       </div>
     );

@@ -91,7 +91,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               onClose();
               onRecordAnother();
             }}
-            className="w-full py-3 bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold text-sm rounded-[var(--radius-lg)]  shadow-amber-600/25 transition-all flex items-center justify-center space-x-2 stage-press"
+            className="w-full py-3 bg-action-primary hover:bg-action-primary-hover text-action-primary-text font-bold text-sm rounded-[var(--radius-lg)]  shadow-amber-600/25 transition-all flex items-center justify-center space-x-2 stage-press"
           >
             <RotateCcw size={16} />
             <span>Record Another Sale</span>

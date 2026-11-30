@@ -211,7 +211,7 @@ export const DeviceSimulatorProvider: React.FC<{ children: React.ReactNode }> = 
               onClick={() => setPreset('laptop')}
               className={`px-2.5 py-1 rounded-lg font-medium flex items-center space-x-1 transition-all ${
                 preset === 'laptop'
-                  ? 'bg-amber-500/20 text-accent-text border border-amber-500/40 '
+                  ? 'bg-accent-subtle text-accent-text border border-accent-border '
                   : 'bg-slate-100 dark:bg-white/[0.04] text-muted hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
@@ -224,7 +224,7 @@ export const DeviceSimulatorProvider: React.FC<{ children: React.ReactNode }> = 
               onClick={() => setPreset('tablet-portrait')}
               className={`px-2.5 py-1 rounded-lg font-medium flex items-center space-x-1 transition-all ${
                 preset.startsWith('tablet')
-                  ? 'bg-amber-500/20 text-accent-text border border-amber-500/40 '
+                  ? 'bg-accent-subtle text-accent-text border border-accent-border '
                   : 'bg-slate-100 dark:bg-white/[0.04] text-muted hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
@@ -237,7 +237,7 @@ export const DeviceSimulatorProvider: React.FC<{ children: React.ReactNode }> = 
               onClick={() => setPreset('mobile-portrait')}
               className={`px-2.5 py-1 rounded-lg font-medium flex items-center space-x-1 transition-all ${
                 preset.startsWith('mobile')
-                  ? 'bg-amber-500/20 text-accent-text border border-amber-500/40 '
+                  ? 'bg-accent-subtle text-accent-text border border-accent-border '
                   : 'bg-slate-100 dark:bg-white/[0.04] text-muted hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >

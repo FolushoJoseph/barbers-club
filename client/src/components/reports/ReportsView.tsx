@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import { DateRangeSelector } from '../common/DateRangeSelector';
-import { DateRangePreset } from '../../types';
+import { useDateRange } from '../../context/DateRangeContext';
 import { Naira } from '../common/Naira';
 import { useDeviceSimulator } from '../common/DeviceSimulator';
 import { Alert, EmptyState, Skeleton } from '../ui';
@@ -25,9 +24,7 @@ export const ReportsView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [activeTab, setActiveTab] = useState<'sales' | 'barbers' | 'services' | 'payments' | 'expenses' | 'profit'>('sales');
-
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const { startDate, endDate } = useDateRange();
 
   const fetchReports = async () => {
     setLoading(true);
@@ -63,9 +60,13 @@ export const ReportsView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-primary tracking-tight">
+      <div
+        className={`flex justify-between gap-3 ${
+          isMobile ? 'flex-col items-stretch' : 'flex-col sm:flex-row sm:items-center gap-4'
+        }`}
+      >
+        <div className="min-w-0">
+          <h1 className="bc-title-lg text-primary">
             Financial & Performance Reports
           </h1>
           <p className="text-xs sm:text-sm text-muted mt-0.5">
@@ -81,41 +82,13 @@ export const ReportsView: React.FC = () => {
           )}
           target="_blank"
           rel="noopener noreferrer"
-          className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 rounded-xl text-xs font-bold transition-all  flex items-center space-x-2 self-start sm:self-auto stage-press"
+          className={`min-h-[44px] px-4 py-2 bg-action-primary hover:bg-action-primary-hover text-action-primary-text rounded-[var(--radius-md)] text-sm font-bold transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap stage-press ${
+            isMobile ? 'w-full' : 'shrink-0'
+          }`}
         >
-          <Download size={15} />
-          <span>Export {activeTab.toUpperCase()} CSV</span>
+          <Download size={16} aria-hidden="true" />
+          <span>Export {activeTab} CSV</span>
         </a>
-      </div>
-
-      {/* Date Filter Bar */}
-      <div className="bg-surface p-3.5 sm:p-4 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08]  flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-        <span className="font-semibold text-slate-700 dark:text-slate-300">
-          Filter Report Window:
-        </span>
-        <div className="flex items-center space-x-2">
-          <input
-            type="date"
-            value={startDate}
-            onChange={e => setStartDate(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl text-slate-800 dark:text-slate-200 font-medium"
-          />
-          <span className="text-muted">to</span>
-          <input
-            type="date"
-            value={endDate}
-            onChange={e => setEndDate(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl text-slate-800 dark:text-slate-200 font-medium"
-          />
-          {(startDate || endDate) && (
-            <button
-              onClick={() => { setStartDate(''); setEndDate(''); }}
-              className="px-2 py-1 text-danger-text hover:underline font-semibold"
-            >
-              Reset
-            </button>
-          )}
-        </div>
       </div>
 
       {loadError && (
@@ -169,20 +142,20 @@ export const ReportsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="p-4 bg-slate-50 dark:bg-white/[0.03] rounded-xl border border-slate-200/80 dark:border-white/[0.06]">
+          <div className={isMobile ? 'grid grid-cols-2 gap-2.5' : 'grid grid-cols-1 sm:grid-cols-3 gap-3.5'}>
+            <div className="p-4 bg-page rounded-[var(--radius-md)] border border-border-subtle">
               <span className="text-xs font-semibold text-muted block">Total Revenue</span>
               <span className="text-2xl font-bold text-primary tabular-nums block mt-1">
                 <Naira amount={summary?.totalRevenue ?? 0} />
               </span>
             </div>
-            <div className="p-4 bg-slate-50 dark:bg-white/[0.03] rounded-xl border border-slate-200/80 dark:border-white/[0.06]">
+            <div className="p-4 bg-page rounded-[var(--radius-md)] border border-border-subtle">
               <span className="text-xs font-semibold text-muted block">Total Transactions</span>
               <span className="text-2xl font-bold text-primary tabular-nums block mt-1">
                 {summary?.totalTransactions ?? 0}
               </span>
             </div>
-            <div className="p-4 bg-slate-50 dark:bg-white/[0.03] rounded-xl border border-slate-200/80 dark:border-white/[0.06]">
+            <div className={`p-4 bg-page rounded-[var(--radius-md)] border border-border-subtle ${isMobile ? 'col-span-2' : ''}`}>
               <span className="text-xs font-semibold text-muted block">Average Ticket (ATV)</span>
               <span className="text-2xl font-bold text-accent-text tabular-nums block mt-1">
                 <Naira amount={summary?.avgSale ?? 0} className="text-accent-text" />
@@ -201,38 +174,55 @@ export const ReportsView: React.FC = () => {
               <p className="text-xs text-muted mt-0.5">Calculated commissions and volume by staff member</p>
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200/80 dark:border-white/[0.06] text-muted font-semibold text-xs">
-                  <th className="pb-3 font-semibold">Barber Name</th>
-                  <th className="pb-3 text-right font-semibold">Transactions</th>
-                  <th className="pb-3 text-right font-semibold">Gross Revenue</th>
-                  <th className="pb-3 text-right font-semibold">Avg. Ticket</th>
-                  <th className="pb-3 text-right font-semibold">Commission Rate</th>
-                  <th className="pb-3 text-right font-semibold">Estimated Payout</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
-                {data?.barberReport?.map((b: any) => (
-                  <tr key={b.id} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3.5 font-bold text-primary">{b.name}</td>
-                    <td className="py-3.5 text-right tabular-nums">{b.salesCount}</td>
-                    <td className="py-3.5 text-right tabular-nums font-bold text-primary">
-                      <Naira amount={b.revenue} />
-                    </td>
-                    <td className="py-3.5 text-right tabular-nums text-accent-text">
-                      <Naira amount={b.avgSale} />
-                    </td>
-                    <td className="py-3.5 text-right tabular-nums">{b.commissionRate}%</td>
-                    <td className="py-3.5 text-right tabular-nums font-bold text-success-text">
-                      <Naira amount={b.estimatedEarnings} symbolClassName="text-success-text" />
-                    </td>
+          {isMobile ? (
+            <div className="space-y-2">
+              {data?.barberReport?.map((b: any) => (
+                <div key={b.id} className="p-3 rounded-[var(--radius-md)] bg-page border border-border-subtle space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm text-primary">{b.name}</span>
+                    <span className="text-muted">{b.salesCount} sales · {b.commissionRate}%</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-1 border-t border-border-subtle">
+                    <span className="text-muted">Revenue: <strong className="text-primary"><Naira amount={b.revenue} /></strong></span>
+                    <span className="text-muted">Payout: <strong className="text-success-text"><Naira amount={b.estimatedEarnings} symbolClassName="text-success-text" /></strong></span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200/80 dark:border-white/[0.06] text-muted font-semibold text-xs">
+                    <th className="pb-3 font-semibold">Barber Name</th>
+                    <th className="pb-3 text-right font-semibold">Transactions</th>
+                    <th className="pb-3 text-right font-semibold">Gross Revenue</th>
+                    <th className="pb-3 text-right font-semibold">Avg. Ticket</th>
+                    <th className="pb-3 text-right font-semibold">Commission Rate</th>
+                    <th className="pb-3 text-right font-semibold">Estimated Payout</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
+                  {data?.barberReport?.map((b: any) => (
+                    <tr key={b.id} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                      <td className="py-3.5 font-bold text-primary">{b.name}</td>
+                      <td className="py-3.5 text-right tabular-nums">{b.salesCount}</td>
+                      <td className="py-3.5 text-right tabular-nums font-bold text-primary">
+                        <Naira amount={b.revenue} />
+                      </td>
+                      <td className="py-3.5 text-right tabular-nums text-accent-text">
+                        <Naira amount={b.avgSale} />
+                      </td>
+                      <td className="py-3.5 text-right tabular-nums">{b.commissionRate}%</td>
+                      <td className="py-3.5 text-right tabular-nums font-bold text-success-text">
+                        <Naira amount={b.estimatedEarnings} symbolClassName="text-success-text" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -245,36 +235,50 @@ export const ReportsView: React.FC = () => {
               <p className="text-xs text-muted mt-0.5">Quantity sold and revenue share per service catalog item</p>
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200/80 dark:border-white/[0.06] text-muted font-semibold text-xs">
-                  <th className="pb-3 font-semibold">Service Name</th>
-                  <th className="pb-3 text-right font-semibold">Standard Price</th>
-                  <th className="pb-3 text-right font-semibold">Quantity Sold</th>
-                  <th className="pb-3 text-right font-semibold">Total Revenue</th>
-                  <th className="pb-3 text-right font-semibold">% of Revenue</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
-                {data?.serviceReport?.map((s: any) => (
-                  <tr key={s.id} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3.5 font-bold text-primary">{s.name}</td>
-                    <td className="py-3.5 text-right tabular-nums"><Naira amount={s.unitPrice} /></td>
-                    <td className="py-3.5 text-right tabular-nums font-bold text-slate-800 dark:text-slate-200">
-                      {s.quantitySold}
-                    </td>
-                    <td className="py-3.5 text-right tabular-nums font-bold text-primary">
-                      <Naira amount={s.revenue} />
-                    </td>
-                    <td className="py-3.5 text-right tabular-nums font-bold text-accent-text">
-                      {s.sharePct}%
-                    </td>
+          {isMobile ? (
+            <div className="space-y-2">
+              {data?.serviceReport?.map((s: any) => (
+                <div key={s.id} className="p-3 rounded-[var(--radius-md)] bg-page border border-border-subtle flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-primary truncate">{s.name}</p>
+                    <p className="text-muted">{s.quantitySold} sold · {s.sharePct}% share</p>
+                  </div>
+                  <Naira amount={s.revenue} className="text-sm font-bold text-primary shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200/80 dark:border-white/[0.06] text-muted font-semibold text-xs">
+                    <th className="pb-3 font-semibold">Service Name</th>
+                    <th className="pb-3 text-right font-semibold">Standard Price</th>
+                    <th className="pb-3 text-right font-semibold">Quantity Sold</th>
+                    <th className="pb-3 text-right font-semibold">Total Revenue</th>
+                    <th className="pb-3 text-right font-semibold">% of Revenue</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
+                  {data?.serviceReport?.map((s: any) => (
+                    <tr key={s.id} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                      <td className="py-3.5 font-bold text-primary">{s.name}</td>
+                      <td className="py-3.5 text-right tabular-nums"><Naira amount={s.unitPrice} /></td>
+                      <td className="py-3.5 text-right tabular-nums font-bold text-slate-800 dark:text-slate-200">
+                        {s.quantitySold}
+                      </td>
+                      <td className="py-3.5 text-right tabular-nums font-bold text-primary">
+                        <Naira amount={s.revenue} />
+                      </td>
+                      <td className="py-3.5 text-right tabular-nums font-bold text-accent-text">
+                        {s.sharePct}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -325,30 +329,44 @@ export const ReportsView: React.FC = () => {
               Total:&nbsp;<Naira amount={data?.expenseReport?.totalExpenses ?? 0} symbolClassName="text-danger-text" />
             </p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200/80 dark:border-white/[0.06] text-muted font-semibold text-xs">
-                  <th className="pb-3 font-semibold">Date</th>
-                  <th className="pb-3 font-semibold">Title</th>
-                  <th className="pb-3 font-semibold">Category</th>
-                  <th className="pb-3 text-right font-semibold">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
-                {data?.expenseReport?.items?.map((e: any) => (
-                  <tr key={e.id} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3 text-secondary">{e.date}</td>
-                    <td className="py-3 font-bold text-primary">{e.title}</td>
-                    <td className="py-3 capitalize text-secondary">{e.category}</td>
-                    <td className="py-3 text-right font-bold text-danger-text tabular-nums">
-                      <Naira amount={e.amount} symbolClassName="text-danger-text" />
-                    </td>
+          {isMobile ? (
+            <div className="space-y-2">
+              {data?.expenseReport?.items?.map((e: any) => (
+                <div key={e.id} className="p-3 rounded-[var(--radius-md)] bg-page border border-border-subtle flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-primary truncate">{e.title}</p>
+                    <p className="text-muted capitalize">{e.date} · {e.category}</p>
+                  </div>
+                  <Naira amount={e.amount} symbolClassName="text-danger-text" className="text-sm font-bold text-danger-text shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200/80 dark:border-white/[0.06] text-muted font-semibold text-xs">
+                    <th className="pb-3 font-semibold">Date</th>
+                    <th className="pb-3 font-semibold">Title</th>
+                    <th className="pb-3 font-semibold">Category</th>
+                    <th className="pb-3 text-right font-semibold">Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
+                  {data?.expenseReport?.items?.map((e: any) => (
+                    <tr key={e.id} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                      <td className="py-3 text-secondary">{e.date}</td>
+                      <td className="py-3 font-bold text-primary">{e.title}</td>
+                      <td className="py-3 capitalize text-secondary">{e.category}</td>
+                      <td className="py-3 text-right font-bold text-danger-text tabular-nums">
+                        <Naira amount={e.amount} symbolClassName="text-danger-text" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -380,7 +398,7 @@ export const ReportsView: React.FC = () => {
                 <Naira amount={summary?.estimatedProfit ?? 0} symbolClassName="text-success-text" />
               </span>
             </div>
-            <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-xl">
+            <div className="p-3.5 bg-accent-subtle border border-accent-border rounded-xl">
               <span className="text-xs font-bold text-amber-800 dark:text-amber-300 block">
                 Profit Margin
               </span>

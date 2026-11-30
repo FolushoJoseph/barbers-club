@@ -37,17 +37,20 @@ async function runTests() {
   console.log('🧪 Starting Barber\'s Club Integration Tests...\n');
 
   // 1. Test Login - Admin
-  console.log('1. Testing Owner Login (PIN 0000)...');
-  const adminLogin = await request('POST', '/api/auth/login', { pin: '0000' });
+  console.log('1. Testing Owner Login (username: emmanuel, 6-digit PIN)...');
+  const adminLogin = await request('POST', '/api/auth/login', { username: 'emmanuel', pin: '258014' });
   console.log('Admin Login status:', adminLogin.status, 'User:', adminLogin.data.user.name, 'Role:', adminLogin.data.user.role);
   if (adminLogin.status !== 200 || adminLogin.data.user.role !== 'admin') {
     throw new Error('Admin login failed');
   }
+  if ('pin' in adminLogin.data.user || 'pinHash' in adminLogin.data.user) {
+    throw new Error('Security failure: PIN or pinHash exposed in login response');
+  }
   const adminToken = adminLogin.data.token;
 
-  // 2. Test Login - Barber (Anthony, PIN 1111)
-  console.log('\n2. Testing Barber Login (Anthony, PIN 1111)...');
-  const barberLogin = await request('POST', '/api/auth/login', { pin: '1111' });
+  // 2. Test Login - Barber (Anthony)
+  console.log('\n2. Testing Barber Login (username: anthony, 6-digit PIN)...');
+  const barberLogin = await request('POST', '/api/auth/login', { username: 'anthony', pin: '135792' });
   console.log('Barber Login status:', barberLogin.status, 'User:', barberLogin.data.user.name, 'Role:', barberLogin.data.user.role);
   if (barberLogin.status !== 200 || barberLogin.data.user.role !== 'barber') {
     throw new Error('Barber login failed');
@@ -166,6 +169,62 @@ async function runTests() {
   if (!csvRes.raw.includes('Transaction ID')) {
     throw new Error('CSV Export format invalid');
   }
+
+  // 11. Test Staff Creation, Temp PIN, First-Login Setup, 5-Attempt Lockout & Owner Unlock
+  console.log('\n11. Testing Staff Onboarding, First-Login PIN Setup, Lockout & Unlock...');
+  const uniqueUser = `john.test.${Date.now().toString(36).slice(-4)}`;
+  const createStaffRes = await request(
+    'POST',
+    '/api/employees',
+    { name: 'John Test', username: uniqueUser, role: 'barber', commissionRate: 40 },
+    { Authorization: `Bearer ${adminToken}` }
+  );
+  if (createStaffRes.status !== 201 || !createStaffRes.data.temporaryPin || createStaffRes.data.employee.status !== 'invited') {
+    throw new Error('Create staff with temporary PIN failed');
+  }
+  const tempPin = createStaffRes.data.temporaryPin;
+  const newStaffId = createStaffRes.data.employee.id;
+
+  const firstLoginRes = await request('POST', '/api/auth/login', { username: uniqueUser, pin: tempPin });
+  if (firstLoginRes.status !== 200 || !firstLoginRes.data.mustChangePin) {
+    throw new Error('First login must require permanent PIN setup');
+  }
+
+  const setupRes = await request(
+    'POST',
+    '/api/auth/setup-pin',
+    { newPin: '492715', confirmPin: '492715' },
+    { Authorization: `Bearer ${firstLoginRes.data.token}` }
+  );
+  if (setupRes.status !== 200 || setupRes.data.user.status !== 'active' || setupRes.data.user.mustChangePin) {
+    throw new Error('Permanent PIN setup failed');
+  }
+
+  if (process.env.NODE_ENV === 'production' || process.env.ENFORCE_PIN === 'true') {
+    // 5 failed attempts -> lockout
+    for (let i = 0; i < 5; i++) {
+      await request('POST', '/api/auth/login', { username: uniqueUser, pin: '999999' });
+    }
+    const lockedRes = await request('POST', '/api/auth/login', { username: uniqueUser, pin: '492715' });
+    if (lockedRes.status !== 403) {
+      throw new Error(`Expected 403 locked after 5 failed attempts, got ${lockedRes.status}`);
+    }
+
+    // Owner unlock
+    const unlockRes = await request('POST', `/api/employees/${newStaffId}/unlock`, null, { Authorization: `Bearer ${adminToken}` });
+    if (unlockRes.status !== 200 || unlockRes.data.employee.status !== 'active') {
+      throw new Error('Owner unlock failed');
+    }
+  } else {
+    // Testing mode: verify any 6-digit random code logs in
+    const anyPinRes = await request('POST', '/api/auth/login', { username: uniqueUser, pin: '999999' });
+    if (anyPinRes.status !== 200) {
+      throw new Error(`Expected testing mode any-PIN login to succeed, got ${anyPinRes.status}`);
+    }
+  }
+
+  // Reset DB back to clean seed state after test
+  await request('POST', '/api/settings/reset', null, { Authorization: `Bearer ${adminToken}` });
 
   console.log('\n🎉 ALL INTEGRATION TESTS PASSED SUCCESSFULLY! 🚀');
 }

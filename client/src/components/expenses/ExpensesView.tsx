@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { useDateRange } from '../../context/DateRangeContext';
 import { Expense } from '../../types';
 import { Modal } from '../common/Modal';
 import { Naira } from '../common/Naira';
@@ -37,10 +38,9 @@ export const ExpensesView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
-  // Filters
+  // Filters (dates shared via DateRangeContext)
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const { startDate, endDate } = useDateRange();
 
   // Add / Edit Modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -163,9 +163,13 @@ export const ExpensesView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-primary tracking-tight">
+      <div
+        className={`flex justify-between gap-3 ${
+          isMobile ? 'flex-col items-stretch' : 'flex-col sm:flex-row sm:items-center gap-4'
+        }`}
+      >
+        <div className="min-w-0">
+          <h1 className="bc-title-lg text-primary">
             Shop Expenses & Outflows
           </h1>
           <p className="text-xs sm:text-sm text-muted mt-0.5">
@@ -173,31 +177,36 @@ export const ExpensesView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center space-x-2 self-start sm:self-auto">
+        <div className={isMobile ? 'grid grid-cols-2 gap-2 w-full' : 'flex items-center gap-2 shrink-0'}>
           {isAdmin && (
-            <button
+            <Button
+              variant="primary"
               onClick={handleOpenAdd}
-              className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 rounded-xl text-xs font-bold transition-all  flex items-center space-x-1.5 stage-press"
+              leftIcon={<Plus size={16} />}
+              className="whitespace-nowrap"
             >
-              <Plus size={16} />
-              <span>Record Expense</span>
-            </button>
+              Record expense
+            </Button>
           )}
 
           <a
             href={api.getExportUrl('expenses', { startDate, endDate })}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2.5 bg-white dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/[0.08] rounded-xl text-xs font-semibold transition-all  flex items-center space-x-1.5 stage-press"
+            className="min-h-[44px] px-4 py-2 bg-surface hover:bg-surface-hover text-primary border border-border-subtle rounded-[var(--radius-md)] text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap stage-press"
           >
-            <FileSpreadsheet size={14} />
+            <FileSpreadsheet size={16} aria-hidden="true" />
             <span>Export CSV</span>
           </a>
         </div>
       </div>
 
       {/* Total Expenses Banner */}
-      <div className="bg-surface p-4 sm:p-5 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08]  flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        className={`bg-surface p-4 sm:p-5 rounded-[var(--radius-lg)] border border-border-subtle flex justify-between gap-4 ${
+          isMobile ? 'flex-col items-stretch' : 'flex-col sm:flex-row sm:items-center'
+        }`}
+      >
         <div>
           <span className="text-xs font-semibold text-muted block">
             Total Recorded Expenses
@@ -211,13 +220,20 @@ export const ExpensesView: React.FC = () => {
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex flex-wrap gap-1.5">
+        <div
+          className={
+            isMobile
+              ? 'w-full min-w-0 flex items-center gap-1.5 overflow-x-auto scrollbar-none'
+              : 'flex flex-wrap gap-1.5'
+          }
+        >
           <button
+            type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all stage-press ${
+            className={`min-h-[40px] px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors stage-press ${
               selectedCategory === 'all'
-                ? 'bg-action-primary text-action-primary-text font-bold '
-                : 'bg-slate-100 dark:bg-white/[0.04] text-secondary hover:bg-slate-200 dark:hover:bg-white/[0.08]'
+                ? 'bg-accent-subtle border-2 border-accent-border text-primary font-bold'
+                : 'bg-page border border-border-subtle text-secondary hover:bg-surface-hover hover:text-primary'
             }`}
           >
             All
@@ -225,11 +241,12 @@ export const ExpensesView: React.FC = () => {
           {categories.map(cat => (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all stage-press ${
+              className={`min-h-[40px] px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors stage-press ${
                 selectedCategory === cat
-                  ? 'bg-action-primary text-action-primary-text font-bold '
-                  : 'bg-slate-100 dark:bg-white/[0.04] text-secondary hover:bg-slate-200 dark:hover:bg-white/[0.08]'
+                  ? 'bg-accent-subtle border-2 border-accent-border text-primary font-bold'
+                  : 'bg-page border border-border-subtle text-secondary hover:bg-surface-hover hover:text-primary'
               }`}
             >
               {cat}

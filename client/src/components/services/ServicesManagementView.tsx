@@ -5,7 +5,7 @@ import { Service } from '../../types';
 import { Modal } from '../common/Modal';
 import { Naira } from '../common/Naira';
 import { useDeviceSimulator } from '../common/DeviceSimulator';
-import { Alert, EmptyState, Skeleton } from '../ui';
+import { Alert, Button, EmptyState, Skeleton } from '../ui';
 import {
   Scissors,
   Plus,
@@ -125,9 +125,13 @@ export const ServicesManagementView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-primary tracking-tight">
+      <div
+        className={`flex justify-between gap-3 ${
+          isMobile ? 'flex-col items-stretch' : 'flex-col sm:flex-row sm:items-center gap-4'
+        }`}
+      >
+        <div className="min-w-0">
+          <h1 className="bc-title-lg text-primary">
             Services & Pricing Catalog
           </h1>
           <p className="text-xs sm:text-sm text-muted mt-0.5">
@@ -136,18 +140,19 @@ export const ServicesManagementView: React.FC = () => {
         </div>
 
         {isAdmin && (
-          <button
+          <Button
+            variant="primary"
             onClick={handleOpenAdd}
-            className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 rounded-xl text-xs font-bold transition-all  flex items-center space-x-1.5 self-start sm:self-auto stage-press"
+            leftIcon={<Plus size={16} />}
+            className={`whitespace-nowrap ${isMobile ? 'w-full' : 'shrink-0'}`}
           >
-            <Plus size={16} />
-            <span>Add Service or Product</span>
-          </button>
+            Add service
+          </Button>
         )}
       </div>
 
       {/* Historical Data Integrity Note */}
-      <div className="p-4 bg-amber-500/[0.08] dark:bg-amber-500/[0.06] border border-amber-500/20 rounded-[var(--radius-lg)] flex items-start space-x-3 text-xs">
+      <div className="p-4 bg-action-primary/[0.08] dark:bg-action-primary/[0.06] border border-accent-border rounded-[var(--radius-lg)] flex items-start space-x-3 text-xs">
         <ShieldCheck size={18} className="text-accent-text flex-shrink-0 mt-0.5" />
         <div className="space-y-0.5 text-secondary">
           <p className="font-bold text-primary">
@@ -368,7 +373,7 @@ export const ServicesManagementView: React.FC = () => {
               placeholder="e.g. Beard Oil, Hot Towel Shave"
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-medium text-primary focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-medium text-primary focus:outline-none focus:border-accent-border focus:ring-2 "
             />
           </div>
 
@@ -384,7 +389,7 @@ export const ServicesManagementView: React.FC = () => {
                 required
                 value={price}
                 onChange={e => setPrice(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-bold text-sm text-primary tabular-nums focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-bold text-sm text-primary tabular-nums focus:outline-none focus:border-accent-border focus:ring-2 "
               />
             </div>
             <div>
@@ -394,7 +399,7 @@ export const ServicesManagementView: React.FC = () => {
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-medium text-primary focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-medium text-primary focus:outline-none focus:border-accent-border focus:ring-2 "
               >
                 <option value="cut">Haircut</option>
                 <option value="shave">Shaving / Carving</option>
@@ -414,7 +419,7 @@ export const ServicesManagementView: React.FC = () => {
               placeholder="e.g. 15-minute conditioning beard treatment"
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-medium text-primary focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-medium text-primary focus:outline-none focus:border-accent-border focus:ring-2 "
             />
           </div>
 
@@ -429,7 +434,7 @@ export const ServicesManagementView: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold rounded-xl  transition-all stage-press"
+              className="flex-1 py-2.5 bg-action-primary hover:bg-action-primary-hover text-action-primary-text font-bold rounded-xl  transition-all stage-press"
             >
               {isSubmitting ? 'Saving...' : 'Save Service'}
             </button>

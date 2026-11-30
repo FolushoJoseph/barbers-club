@@ -80,48 +80,35 @@ export const BarberDashboard: React.FC<BarberDashboardProps> = ({
         />
       ) : null}
 
-      {/* Today's Quick Performance Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-surface p-4 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08] ">
-          <span className="text-xs font-semibold text-muted block">
-            Today's Cuts
+      {/* Hero KPI: My Earnings + Secondary Personal Metrics */}
+      <div className="bg-surface p-5 rounded-[var(--radius-lg)] border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted block">
+            My Earnings (This Month)
           </span>
-          <p className="text-2xl font-bold text-primary tabular-nums tracking-tight mt-1">
-            {today?.salesCount ?? 0}
-          </p>
-          <p className="text-xs text-muted font-medium">completed today</p>
-        </div>
-
-        <div className="bg-surface p-4 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08] ">
-          <span className="text-xs font-semibold text-muted block">
-            Today's Revenue
-          </span>
-          <p className="text-2xl font-bold text-success-text tabular-nums tracking-tight mt-1">
-            <Naira amount={today?.revenue ?? 0} symbolClassName="text-success-text" />
-          </p>
-          <p className="text-xs text-muted font-medium">sales logged</p>
-        </div>
-
-        <div className="bg-surface p-4 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08] ">
-          <span className="text-xs font-semibold text-muted block">
-            Month Total Cuts
-          </span>
-          <p className="text-2xl font-bold text-primary tabular-nums tracking-tight mt-1">
-            {period?.salesCount ?? 0}
-          </p>
-          <p className="text-xs text-muted font-medium">cuts this month</p>
-        </div>
-
-        <div className="bg-surface p-4 rounded-[var(--radius-lg)] border border-slate-200/90 dark:border-white/[0.08] ">
-          <span className="text-xs font-semibold text-muted block">
-            Est. Commission
-          </span>
-          <p className="text-2xl font-bold text-accent-text tabular-nums tracking-tight mt-1">
-            <Naira amount={period?.estimatedEarnings ?? 0} symbolClassName="text-accent-text" />
+          <p className="bc-display text-accent-text tabular-nums">
+            <Naira amount={period?.estimatedEarnings ?? 0} symbolClassName="text-accent-text" className="bc-display text-accent-text" />
           </p>
           <p className="text-xs text-muted font-medium">
-            at {data?.user?.commissionRate || 40}% rate
+            {data?.user?.commissionRate || 40}% commission rate
           </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 sm:gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-border-subtle">
+          <div>
+            <span className="text-xs font-medium text-muted block">Today&apos;s Cuts</span>
+            <span className="text-lg font-bold text-primary tabular-nums">{today?.salesCount ?? 0}</span>
+          </div>
+          <div>
+            <span className="text-xs font-medium text-muted block">Today&apos;s Sales</span>
+            <span className="text-lg font-bold text-success-text tabular-nums">
+              <Naira amount={today?.revenue ?? 0} symbolClassName="text-success-text" />
+            </span>
+          </div>
+          <div>
+            <span className="text-xs font-medium text-muted block">Month Cuts</span>
+            <span className="text-lg font-bold text-primary tabular-nums">{period?.salesCount ?? 0}</span>
+          </div>
         </div>
       </div>
 

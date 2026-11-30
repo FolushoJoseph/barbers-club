@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { hashPin } from './utils/security.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,14 +15,22 @@ if (!fs.existsSync(DATA_DIR)) {
 
 // Initial seed data generator
 function generateSeedData() {
+  const defaultFavs = ['srv-01', 'srv-02', 'srv-03', 'srv-04', 'srv-05'];
   const users = [
     {
       id: 'usr-owner-01',
       name: 'Emmanuel (Owner)',
+      username: 'emmanuel',
       email: 'owner@barbersclub.com',
-      pin: '0000',
+      pinHash: hashPin('258014'),
       role: 'admin',
       status: 'active',
+      mustChangePin: false,
+      failedPinAttempts: 0,
+      lockedAt: null,
+      tokenVersion: 1,
+      favoriteServiceIds: defaultFavs,
+      lastPaymentMethod: 'cash',
       phone: '+234 803 123 4567',
       commissionType: 'percentage',
       commissionRate: 0,
@@ -30,10 +39,17 @@ function generateSeedData() {
     {
       id: 'usr-barber-01',
       name: 'Anthony',
+      username: 'anthony',
       email: 'anthony@barbersclub.com',
-      pin: '1111',
+      pinHash: hashPin('135792'),
       role: 'barber',
       status: 'active',
+      mustChangePin: false,
+      failedPinAttempts: 0,
+      lockedAt: null,
+      tokenVersion: 1,
+      favoriteServiceIds: defaultFavs,
+      lastPaymentMethod: 'cash',
       phone: '+234 802 987 6543',
       commissionType: 'percentage',
       commissionRate: 40,
@@ -42,10 +58,17 @@ function generateSeedData() {
     {
       id: 'usr-barber-02',
       name: 'Samuel',
+      username: 'samuel',
       email: 'samuel@barbersclub.com',
-      pin: '2222',
+      pinHash: hashPin('246813'),
       role: 'barber',
       status: 'active',
+      mustChangePin: false,
+      failedPinAttempts: 0,
+      lockedAt: null,
+      tokenVersion: 1,
+      favoriteServiceIds: defaultFavs,
+      lastPaymentMethod: 'cash',
       phone: '+234 805 234 5678',
       commissionType: 'percentage',
       commissionRate: 40,
@@ -54,10 +77,17 @@ function generateSeedData() {
     {
       id: 'usr-barber-03',
       name: 'Chidi',
+      username: 'chidi',
       email: 'chidi@barbersclub.com',
-      pin: '3333',
+      pinHash: hashPin('357924'),
       role: 'barber',
       status: 'active',
+      mustChangePin: false,
+      failedPinAttempts: 0,
+      lockedAt: null,
+      tokenVersion: 1,
+      favoriteServiceIds: defaultFavs,
+      lastPaymentMethod: 'cash',
       phone: '+234 807 345 6789',
       commissionType: 'percentage',
       commissionRate: 40,
@@ -353,7 +383,8 @@ function generateSeedData() {
     defaultCommissionRate: 40,
     enableCommissionTracking: true,
     requireOverrideReason: true,
-    allowBarberVoidRecentMinutes: 0 // Admin only by default per prompt
+    allowBarberVoidRecentMinutes: 15,
+    idleTimeoutMinutes: 5
   };
 
   return {
@@ -377,6 +408,7 @@ class Database {
       if (fs.existsSync(DB_FILE)) {
         const raw = fs.readFileSync(DB_FILE, 'utf-8');
         this.data = JSON.parse(raw);
+        this.migrate();
       } else {
         this.data = generateSeedData();
         this.save();
@@ -384,6 +416,76 @@ class Database {
     } catch (err) {
       console.error('Error reading database file, recreating seed data:', err);
       this.data = generateSeedData();
+      this.save();
+    }
+  }
+
+  migrate() {
+    let changed = false;
+    const legacyPins = {
+      'usr-owner-01': '258014',
+      'usr-barber-01': '135792',
+      'usr-barber-02': '246813',
+      'usr-barber-03': '357924'
+    };
+    const legacyUsernames = {
+      'usr-owner-01': 'emmanuel',
+      'usr-barber-01': 'anthony',
+      'usr-barber-02': 'samuel',
+      'usr-barber-03': 'chidi'
+    };
+
+    if (Array.isArray(this.data.users)) {
+      for (const u of this.data.users) {
+        if (u.pin !== undefined) {
+          const nextPin = legacyPins[u.id] || (String(u.pin).length === 6 ? String(u.pin) : '482913');
+          if (!u.pinHash) u.pinHash = hashPin(nextPin);
+          delete u.pin;
+          changed = true;
+        }
+        if (!u.pinHash) {
+          u.pinHash = hashPin(legacyPins[u.id] || '482913');
+          changed = true;
+        }
+        if (!u.username) {
+          u.username = legacyUsernames[u.id] || u.name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+          changed = true;
+        }
+        if (u.tokenVersion === undefined) {
+          u.tokenVersion = 1;
+          changed = true;
+        }
+        if (u.failedPinAttempts === undefined) {
+          u.failedPinAttempts = 0;
+          changed = true;
+        }
+        if (u.mustChangePin === undefined) {
+          u.mustChangePin = false;
+          changed = true;
+        }
+        if (!Array.isArray(u.favoriteServiceIds)) {
+          u.favoriteServiceIds = ['srv-01', 'srv-02', 'srv-03', 'srv-04', 'srv-05'];
+          changed = true;
+        }
+        if (!u.lastPaymentMethod) {
+          u.lastPaymentMethod = 'cash';
+          changed = true;
+        }
+      }
+    }
+
+    if (this.data.settings) {
+      if (this.data.settings.idleTimeoutMinutes === undefined) {
+        this.data.settings.idleTimeoutMinutes = 5;
+        changed = true;
+      }
+      if (this.data.settings.allowBarberVoidRecentMinutes === 0) {
+        this.data.settings.allowBarberVoidRecentMinutes = 15;
+        changed = true;
+      }
+    }
+
+    if (changed) {
       this.save();
     }
   }
