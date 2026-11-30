@@ -23,14 +23,11 @@ import {
   Sparkle,
   X,
   ChevronUp,
-  Search,
-  Star
+  Search
 } from 'lucide-react';
 
 const LAST_BARBER_KEY = 'bc_last_barber_id';
 const LAST_PAYMENT_KEY = 'bc_last_payment_method';
-const PINNED_SERVICES_KEY = 'bc_pinned_service_ids';
-const MAX_PINNED_FAVOURITES = 8;
 
 interface CartItem {
   service: Service;
@@ -60,17 +57,6 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
   });
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
-    if (user?.favoriteServiceIds && user.favoriteServiceIds.length > 0) {
-      return user.favoriteServiceIds;
-    }
-    try {
-      const saved = localStorage.getItem(PINNED_SERVICES_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'transfer'>(() => {
     if (user?.lastPaymentMethod === 'transfer' || user?.lastPaymentMethod === 'cash') {
@@ -98,13 +84,6 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
     api.getServices(true)
       .then(res => {
         setServices(res.services);
-        // Default pinned favourites: first 5 active services if none saved yet
-        setPinnedIds(prev => {
-          if (prev.length > 0) return prev;
-          const defaults = res.services.slice(0, 5).map(s => s.id);
-          localStorage.setItem(PINNED_SERVICES_KEY, JSON.stringify(defaults));
-          return defaults;
-        });
       })
       .catch(err => {
         setServicesError(err.message || 'Could not load services. Check your connection and retry.');
@@ -134,9 +113,6 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
       } else if (!selectedBarberId) {
         setSelectedBarberId(user.id);
       }
-      if (user.favoriteServiceIds && user.favoriteServiceIds.length > 0) {
-        setPinnedIds(user.favoriteServiceIds);
-      }
       if (user.lastPaymentMethod === 'cash' || user.lastPaymentMethod === 'transfer') {
         setPaymentMethod(user.lastPaymentMethod);
       }
@@ -157,28 +133,6 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
       updateLocalUser(prev => ({ ...prev, lastPaymentMethod: method }));
       api.updatePreferences({ lastPaymentMethod: method }).catch(() => {});
     }
-  };
-
-  const togglePinFavourite = (e: React.MouseEvent, serviceId: string) => {
-    e.stopPropagation();
-    setPinnedIds(prev => {
-      let next: string[];
-      if (prev.includes(serviceId)) {
-        next = prev.filter(id => id !== serviceId);
-      } else {
-        if (prev.length >= MAX_PINNED_FAVOURITES) {
-          showToast({ message: `You can pin up to ${MAX_PINNED_FAVOURITES} favourites`, variant: 'info' });
-          return prev;
-        }
-        next = [...prev, serviceId];
-      }
-      localStorage.setItem(PINNED_SERVICES_KEY, JSON.stringify(next));
-      if (user && isOnline) {
-        updateLocalUser(u => ({ ...u, favoriteServiceIds: next }));
-        api.updatePreferences({ favoriteServiceIds: next }).catch(() => {});
-      }
-      return next;
-    });
   };
 
   // Handle automated demo trigger
@@ -236,11 +190,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
     setCart(prev => {
       const existing = prev.find(item => item.service.id === service.id);
       if (existing) {
-        return prev.map(item =>
-          item.service.id === service.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
+        return prev.filter(item => item.service.id !== service.id);
       }
       return [...prev, { service, quantity: 1 }];
     });
@@ -430,10 +380,6 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
     return matchesCategory && matchesSearch;
   });
 
-  const pinnedServices = services
-    .filter(s => pinnedIds.includes(s.id))
-    .slice(0, MAX_PINNED_FAVOURITES);
-
   const selectedBarberName =
     activeBarbers.find(b => b.id === selectedBarberId)?.name || user?.name || 'Staff';
 
@@ -540,65 +486,7 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
             </div>
           )}
 
-          {/* Primary: Pinned Favourites (up to 8) */}
-          {!servicesLoading && pinnedServices.length > 0 && selectedCategory === 'all' && !searchQuery.trim() && (
-            <section aria-label="Favourites" className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-                  <Star size={14} className="text-accent-text fill-current" aria-hidden="true" />
-                  <span>Favourites</span>
-                </h2>
-              </div>
-              <div className={`grid gap-2 ${isMobile ? 'grid-cols-2' : isTablet ? 'grid-cols-3' : 'grid-cols-3 xl:grid-cols-4'}`}>
-                {pinnedServices.map((service, idx) => {
-                  const inCartItem = cart.find(i => i.service.id === service.id);
-                  const qtyInCart = inCartItem ? inCartItem.quantity : 0;
-                  return (
-                    <div
-                      key={`fav-${service.id}`}
-                      className={`relative rounded-[var(--radius-md)] border transition-colors ${
-                        qtyInCart > 0
-                          ? 'border-2 border-accent-border bg-accent-subtle'
-                          : 'border-border-subtle bg-surface hover:bg-surface-hover'
-                      }`}
-                    >
-                      <button
-                        ref={idx === 0 ? firstTileRef : undefined}
-                        type="button"
-                        onClick={() => handleAddService(service)}
-                        aria-pressed={qtyInCart > 0}
-                        className="w-full h-full p-3.5 pr-11 rounded-[var(--radius-md)] text-left flex flex-col justify-between min-h-[104px] stage-press"
-                      >
-                        <div className="flex items-center justify-between w-full gap-2">
-                          <span className="text-sm font-semibold text-primary line-clamp-2">
-                            {service.name}
-                          </span>
-                          {qtyInCart > 0 && (
-                            <span className="w-6 h-6 rounded-[var(--radius-sm)] bg-action-primary text-action-primary-text font-bold text-xs flex items-center justify-center shrink-0">
-                              {qtyInCart}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-2">
-                          <Naira amount={service.price} className="text-sm font-bold text-accent-text" />
-                        </div>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Unpin ${service.name} from favourites`}
-                        onClick={e => togglePinFavourite(e, service.id)}
-                        className="absolute bottom-1 right-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--radius-sm)] text-accent-text hover:bg-surface-hover"
-                      >
-                        <Star size={16} className="fill-current" aria-hidden="true" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* Secondary: Search & Category Filter */}
+          {/* Search & Category Filter */}
           <div
             className={`pt-1 flex gap-2 ${
               isMobile ? 'flex-row items-center' : 'flex-col sm:flex-row sm:items-center'
@@ -668,15 +556,11 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
           </div>
 
           {!servicesLoading && filteredServices.length > 0 && (
-            <section aria-label="All services" className="space-y-2">
-              {pinnedServices.length > 0 && selectedCategory === 'all' && !searchQuery.trim() && (
-                <h2 className="text-xs font-semibold text-muted">All services</h2>
-              )}
+            <section aria-label="Services" className="space-y-2">
               <div className={`grid gap-2 ${isMobile ? 'grid-cols-2' : isTablet ? 'grid-cols-3' : 'grid-cols-3 xl:grid-cols-4'}`}>
                 {filteredServices.map((service, idx) => {
                   const inCartItem = cart.find(i => i.service.id === service.id);
                   const qtyInCart = inCartItem ? inCartItem.quantity : 0;
-                  const isPinned = pinnedIds.includes(service.id);
 
                   return (
                     <div
@@ -688,11 +572,11 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                       }`}
                     >
                       <button
-                        ref={pinnedServices.length === 0 && idx === 0 ? firstTileRef : undefined}
+                        ref={idx === 0 ? firstTileRef : undefined}
                         type="button"
                         onClick={() => handleAddService(service)}
                         aria-pressed={qtyInCart > 0}
-                        className="w-full h-full p-3.5 pr-11 rounded-[var(--radius-md)] text-left flex flex-col justify-between min-h-[112px] stage-press"
+                        className="w-full h-full p-3.5 rounded-[var(--radius-md)] text-left flex flex-col justify-between min-h-[112px] stage-press"
                       >
                         <div className="flex items-center justify-between w-full">
                           <div className="w-9 h-9 rounded-[var(--radius-md)] bg-page border border-border-subtle flex items-center justify-center">
@@ -714,14 +598,6 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
                             className="text-sm font-bold text-accent-text"
                           />
                         </div>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={isPinned ? `Unpin ${service.name}` : `Pin ${service.name} to favourites`}
-                        onClick={e => togglePinFavourite(e, service.id)}
-                        className={`absolute top-1 right-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--radius-sm)] hover:bg-surface-hover ${isPinned ? 'text-accent-text' : 'text-muted hover:text-primary'}`}
-                      >
-                        <Star size={16} className={isPinned ? 'fill-current' : ''} aria-hidden="true" />
                       </button>
                     </div>
                   );

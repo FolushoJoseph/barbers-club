@@ -353,6 +353,39 @@ router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
   });
 });
 
+// Permanently delete a deactivated employee (Admin only)
+router.delete('/:id', authenticate, requireAdmin, (req, res) => {
+  const index = db.data.users.findIndex(u => u.id === req.params.id && u.shopId === req.user.shopId);
+  if (index === -1) {
+    return res.status(404).json({ error: 'Employee not found' });
+  }
+
+  const target = db.data.users[index];
+  if (target.id === req.user.id) {
+    return res.status(400).json({ error: 'You cannot delete your own account' });
+  }
+  if (target.status !== 'inactive') {
+    return res.status(400).json({ error: 'Deactivate this staff member before deleting' });
+  }
+
+  db.data.users.splice(index, 1);
+
+  logAuditEvent(db, {
+    shopId: req.user.shopId,
+    transactionId: target.id,
+    action: 'staff_delete',
+    previousValue: { name: target.name, username: target.username, role: target.role, status: target.status },
+    newValue: null,
+    changedBy: req.user.name,
+    changedById: req.user.id,
+    reason: `Owner permanently deleted deactivated staff member ${target.name}`
+  });
+
+  db.save();
+
+  res.json({ message: `${target.name} deleted permanently` });
+});
+
 // Get individual barber performance
 router.get('/:id/performance', authenticate, (req, res) => {
   if (req.user.role !== 'admin' && req.user.id !== req.params.id) {

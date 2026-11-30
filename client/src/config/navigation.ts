@@ -44,7 +44,7 @@ export const NAV_AREAS: NavAreaConfig[] = [
     id: 'shop',
     label: 'Shop',
     roles: ['admin'],
-    inPhoneBar: false
+    inPhoneBar: true
   }
 ];
 

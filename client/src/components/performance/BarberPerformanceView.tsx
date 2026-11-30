@@ -28,7 +28,8 @@ import {
   Check,
   FileSpreadsheet,
   UserX,
-  UserCheck
+  UserCheck,
+  Trash2
 } from 'lucide-react';
 
 function suggestUsernameLocal(name: string): string {
@@ -43,8 +44,12 @@ function suggestUsernameLocal(name: string): string {
   );
 }
 
-export const BarberPerformanceView: React.FC = () => {
-  const { isAdmin } = useAuth();
+interface BarberPerformanceViewProps {
+  mode?: 'shop' | 'earnings';
+}
+
+export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mode = 'earnings' }) => {
+  const { user: currentUser, isAdmin, shopCode } = useAuth();
   const { isMobile } = useDeviceSimulator();
   const { startDate, endDate } = useDateRange();
   const { showToast } = useToast();
@@ -81,6 +86,10 @@ export const BarberPerformanceView: React.FC = () => {
     isReset?: boolean;
   } | null>(null);
   const [copiedPin, setCopiedPin] = useState(false);
+
+  // Delete deactivated staff confirmation
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchEmployees = async () => {
     setLoading(true);
@@ -253,9 +262,27 @@ export const BarberPerformanceView: React.FC = () => {
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      await api.deleteEmployee(deleteTarget.id);
+      showToast({ message: `${deleteTarget.name} deleted`, variant: 'info' });
+      setDeleteTarget(null);
+      fetchEmployees();
+    } catch (err: any) {
+      showToast({ message: err.message || 'Could not delete staff member', variant: 'info' });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const handleCopyPin = () => {
     if (!tempPinModal) return;
-    navigator.clipboard?.writeText(tempPinModal.pin).then(() => {
+    const text = shopCode
+      ? `Shop Code: ${shopCode}\nUsername: ${tempPinModal.username}\nTemporary PIN: ${tempPinModal.pin}`
+      : `Username: ${tempPinModal.username}\nTemporary PIN: ${tempPinModal.pin}`;
+    navigator.clipboard?.writeText(text).then(() => {
       setCopiedPin(true);
     }).catch(() => {});
   };
@@ -277,50 +304,71 @@ export const BarberPerformanceView: React.FC = () => {
   const totalShopRevenue = employees.reduce((sum, e) => sum + (e.totalRevenue || 0), 0);
   const totalEstimatedPayouts = employees.reduce((sum, e) => sum + (e.estimatedEarnings || 0), 0);
 
+  const isShopMode = mode === 'shop';
+
   return (
-    <div className="space-y-5 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="bc-title-lg text-primary">Staff Earnings &amp; Management</h1>
-          <p className="text-xs sm:text-sm text-muted">
-            Actual earnings, commissions, and staff account access
+      <div
+        className={`flex justify-between gap-3 ${
+          isMobile ? 'flex-col items-stretch' : 'flex-col sm:flex-row sm:items-center gap-4'
+        }`}
+      >
+        <div className="min-w-0">
+          <h1 className="bc-title-lg text-primary">
+            {isShopMode ? 'Barbers & Staff' : 'Staff Earnings & Management'}
+          </h1>
+          <p className="text-xs sm:text-sm text-muted mt-0.5">
+            {isShopMode
+              ? 'Add barbers, manage roles, commission rates, and account PINs'
+              : 'Actual earnings, commissions, and staff account access'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className={`flex gap-2 ${isMobile ? 'flex-col items-stretch' : 'items-center shrink-0'}`}>
           {isAdmin && (
-            <Button variant="primary" leftIcon={<Plus size={16} />} onClick={handleOpenAdd}>
-              Add Staff
+            <Button
+              variant="primary"
+              leftIcon={<Plus size={16} />}
+              onClick={handleOpenAdd}
+              className={`whitespace-nowrap ${isMobile ? 'w-full' : 'shrink-0'}`}
+            >
+              {isShopMode ? 'Add barber' : 'Add staff'}
             </Button>
           )}
-          <a
-            href={api.getExportUrl('barbers', { startDate, endDate })}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] px-4 py-2 bg-surface border border-border-subtle hover:bg-surface-hover text-primary rounded-[var(--radius-md)] text-sm font-semibold inline-flex items-center gap-2"
-          >
-            <FileSpreadsheet size={16} aria-hidden="true" />
-            <span>Export CSV</span>
-          </a>
+          {!isShopMode && (
+            <a
+              href={api.getExportUrl('barbers', { startDate, endDate })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`min-h-[44px] px-4 py-2 bg-surface border border-border-subtle hover:bg-surface-hover text-primary rounded-[var(--radius-md)] text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap ${
+                isMobile ? 'w-full' : 'shrink-0'
+              }`}
+            >
+              <FileSpreadsheet size={16} aria-hidden="true" />
+              <span>Export CSV</span>
+            </a>
+          )}
         </div>
       </div>
 
-      {/* Actual Earnings Summary (First) */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="bg-surface p-4 rounded-[var(--radius-lg)] border border-border-subtle">
-          <span className="text-xs font-semibold text-muted block">Total Staff Commission</span>
-          <p className="bc-metric text-accent-text mt-1">
-            <Naira amount={totalEstimatedPayouts} symbolClassName="text-accent-text" />
-          </p>
+      {/* Actual Earnings Summary (Earnings mode only) */}
+      {!isShopMode && (
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-surface p-4 rounded-[var(--radius-lg)] border border-border-subtle">
+            <span className="text-xs font-semibold text-muted block">Total Staff Commission</span>
+            <p className="bc-metric text-accent-text mt-1">
+              <Naira amount={totalEstimatedPayouts} symbolClassName="text-accent-text" />
+            </p>
+          </div>
+          <div className="bg-surface p-4 rounded-[var(--radius-lg)] border border-border-subtle">
+            <span className="text-xs font-semibold text-muted block">Gross Staff Revenue</span>
+            <p className="bc-metric text-primary mt-1">
+              <Naira amount={totalShopRevenue} />
+            </p>
+          </div>
         </div>
-        <div className="bg-surface p-4 rounded-[var(--radius-lg)] border border-border-subtle">
-          <span className="text-xs font-semibold text-muted block">Gross Staff Revenue</span>
-          <p className="bc-metric text-primary mt-1">
-            <Naira amount={totalShopRevenue} />
-          </p>
-        </div>
-      </div>
+      )}
 
       {loadError && (
         <Alert
@@ -406,6 +454,15 @@ export const BarberPerformanceView: React.FC = () => {
                     >
                       {emp.status === 'inactive' ? 'Reactivate' : 'Deactivate'}
                     </Button>
+                    {emp.status === 'inactive' && emp.id !== currentUser?.id && (
+                      <Button
+                        variant="danger"
+                        leftIcon={<Trash2 size={15} />}
+                        onClick={() => setDeleteTarget(emp)}
+                      >
+                        Delete
+                      </Button>
+                    )}
                   </div>
                 )}
               </article>
@@ -509,6 +566,17 @@ export const BarberPerformanceView: React.FC = () => {
                                 <UserX size={15} className="text-danger-text" aria-hidden="true" />
                               )}
                             </Button>
+                            {emp.status === 'inactive' && emp.id !== currentUser?.id && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Delete ${emp.name}`}
+                                title="Delete permanently"
+                                onClick={() => setDeleteTarget(emp)}
+                              >
+                                <Trash2 size={15} className="text-danger-text" aria-hidden="true" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       )}
@@ -669,6 +737,7 @@ export const BarberPerformanceView: React.FC = () => {
             <div className="p-4 rounded-[var(--radius-lg)] bg-page border border-border-subtle space-y-2 text-center">
               <p className="text-xs text-muted">
                 {tempPinModal.name} (@{tempPinModal.username})
+                {shopCode ? ` · Shop: ${shopCode}` : ''}
               </p>
               <p className="text-3xl font-mono font-bold tracking-[0.25em] text-primary">
                 {tempPinModal.pin}
@@ -685,7 +754,7 @@ export const BarberPerformanceView: React.FC = () => {
                 onClick={handleCopyPin}
                 className="flex-1"
               >
-                {copiedPin ? 'Copied' : 'Copy PIN'}
+                {copiedPin ? 'Copied' : 'Copy Login Details'}
               </Button>
               <Button variant="primary" onClick={() => setTempPinModal(null)} className="flex-1">
                 Done
@@ -693,6 +762,23 @@ export const BarberPerformanceView: React.FC = () => {
             </div>
           </div>
         )}
+      </Dialog>
+
+      {/* Delete Deactivated Staff Confirmation */}
+      <Dialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        title={deleteTarget ? `Delete ${deleteTarget.name}?` : 'Delete staff member?'}
+        subtitle="This permanently removes their account. Past sales history is preserved."
+      >
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="secondary" onClick={() => setDeleteTarget(null)} disabled={deleting}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={handleConfirmDelete} loading={deleting}>
+            Delete permanently
+          </Button>
+        </div>
       </Dialog>
     </div>
   );

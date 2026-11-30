@@ -86,8 +86,14 @@ app.use((err, req, res, next) => {
 });
 
 if (!process.env.VERCEL) {
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`💈 Barber's Club Server active on http://localhost:${PORT}`);
+  });
+  server.on('error', (err) => {
+    console.error('Server error:', err);
+  });
+  server.on('close', () => {
+    console.warn('Server closed');
   });
 }
 

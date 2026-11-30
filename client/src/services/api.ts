@@ -262,6 +262,12 @@ class ApiService {
     });
   }
 
+  async deleteEmployee(id: string): Promise<{ message: string }> {
+    return this.request(`/employees/${id}`, {
+      method: 'DELETE'
+    });
+  }
+
   async getBarberPerformance(id: string, params?: { startDate?: string; endDate?: string }): Promise<any> {
     const query = new URLSearchParams();
     if (params?.startDate) query.append('startDate', params.startDate);

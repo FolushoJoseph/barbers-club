@@ -203,7 +203,27 @@ router.post('/login', checkRateLimit, (req, res) => {
     const cleanUsername = username.trim().toLowerCase();
     if (shopCode && typeof shopCode === 'string' && shopCode.trim()) {
       const cleanCode = shopCode.trim().toLowerCase();
-      const targetShop = (db.data.shops || []).find(s => String(s.code).toLowerCase() === cleanCode);
+      let targetShop = (db.data.shops || []).find(s => String(s.code).toLowerCase() === cleanCode);
+      if (!targetShop && TESTING_ANY_PIN) {
+        const now = new Date().toISOString();
+        const shopId = `shop-${crypto.randomUUID().slice(0, 8)}`;
+        const starterServices = getStarterServices(shopId);
+        targetShop = {
+          id: shopId,
+          code: cleanCode,
+          name: cleanCode.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+          currency: '₦',
+          defaultCommissionRate: 40,
+          requireOverrideReason: true,
+          allowBarberVoidRecentMinutes: 15,
+          idleTimeoutMinutes: 5,
+          createdAt: now
+        };
+        if (!Array.isArray(db.data.shops)) db.data.shops = [];
+        db.data.shops.push(targetShop);
+        db.data.services.push(...starterServices);
+        db.save();
+      }
       if (!targetShop) {
         return res.status(401).json({ error: 'Shop code not found' });
       }
@@ -212,6 +232,34 @@ router.post('/login', checkRateLimit, (req, res) => {
           ((u.username && u.username.toLowerCase() === cleanUsername) ||
             (u.email && u.email.toLowerCase() === cleanUsername))
       );
+      if (!user && TESTING_ANY_PIN) {
+        const now = new Date().toISOString();
+        const shopUsers = db.data.users.filter(u => u.shopId === targetShop.id);
+        const isFirstInShop = shopUsers.length === 0;
+        const shopServices = db.data.services.filter(s => s.shopId === targetShop.id);
+        user = {
+          id: `usr-${isFirstInShop ? 'owner' : 'barber'}-${crypto.randomUUID().slice(0, 8)}`,
+          shopId: targetShop.id,
+          name: cleanUsername.replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+          username: cleanUsername,
+          email: '',
+          pinHash: hashPin(cleanPin),
+          role: isFirstInShop ? 'admin' : 'barber',
+          status: 'active',
+          mustChangePin: false,
+          failedPinAttempts: 0,
+          lockedAt: null,
+          tokenVersion: 1,
+          favoriteServiceIds: shopServices.slice(0, 5).map(s => s.id),
+          lastPaymentMethod: 'cash',
+          phone: '',
+          commissionType: 'percentage',
+          commissionRate: isFirstInShop ? 0 : 40,
+          createdAt: now
+        };
+        db.data.users.push(user);
+        db.save();
+      }
     } else {
       const matches = db.data.users.filter(
         u => (u.username && u.username.toLowerCase() === cleanUsername) ||
@@ -221,6 +269,53 @@ router.post('/login', checkRateLimit, (req, res) => {
         return res.status(400).json({ error: 'Multiple shops use this username. Enter your shop code.' });
       }
       user = matches[0] || null;
+      if (!user && TESTING_ANY_PIN) {
+        const now = new Date().toISOString();
+        if (!Array.isArray(db.data.shops)) db.data.shops = [];
+        let targetShop = db.data.shops[0];
+        if (!targetShop) {
+          const shopId = `shop-${crypto.randomUUID().slice(0, 8)}`;
+          const starterServices = getStarterServices(shopId);
+          targetShop = {
+            id: shopId,
+            code: 'local-test',
+            name: 'Local Test Shop',
+            currency: '₦',
+            defaultCommissionRate: 40,
+            requireOverrideReason: true,
+            allowBarberVoidRecentMinutes: 15,
+            idleTimeoutMinutes: 5,
+            createdAt: now
+          };
+          db.data.shops.push(targetShop);
+          db.data.services.push(...starterServices);
+        }
+        const shopUsers = db.data.users.filter(u => u.shopId === targetShop.id);
+        const isFirstInShop = shopUsers.length === 0;
+        const shopServices = db.data.services.filter(s => s.shopId === targetShop.id);
+        user = {
+          id: `usr-${isFirstInShop ? 'owner' : 'barber'}-${crypto.randomUUID().slice(0, 8)}`,
+          shopId: targetShop.id,
+          name: cleanUsername.replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+          username: cleanUsername,
+          email: '',
+          pinHash: hashPin(cleanPin),
+          role: isFirstInShop ? 'admin' : 'barber',
+          status: 'active',
+          mustChangePin: false,
+          failedPinAttempts: 0,
+          lockedAt: null,
+          tokenVersion: 1,
+          favoriteServiceIds: shopServices.slice(0, 5).map(s => s.id),
+          lastPaymentMethod: 'cash',
+          phone: '',
+          commissionType: 'percentage',
+          commissionRate: isFirstInShop ? 0 : 40,
+          createdAt: now
+        };
+        db.data.users.push(user);
+        db.save();
+      }
     }
   } else {
     return res.status(400).json({ error: 'Username or staff selection is required' });

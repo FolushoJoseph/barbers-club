@@ -322,12 +322,12 @@ export const Navigation: React.FC<NavigationProps> = ({
       )}
 
       {/* =====================================================================
-          PHONE BOTTOM TAB BAR (< 640px): Sell, Today, Sales, Money (no "More")
+          PHONE BOTTOM TAB BAR (< 640px): Sell, Today, Sales, Money, Shop
           ===================================================================== */}
       {isMobile && (
         <nav
           aria-label="Bottom navigation"
-          className="fixed bottom-0 left-0 right-0 z-[var(--z-nav)] bg-surface border-t border-border-subtle px-2 py-1.5 flex items-center justify-around gap-2 safe-area-pb"
+          className="fixed bottom-0 left-0 right-0 z-[var(--z-nav)] bg-surface border-t border-border-subtle px-1.5 py-1.5 flex items-center justify-around gap-1 safe-area-pb"
         >
           {phoneAreas.map(area => {
             const Icon = AREA_ICONS[area.id];
@@ -339,7 +339,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 onClick={() => onSelectArea(area.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={[
-                  'flex-1 min-h-[44px] flex flex-col items-center justify-center py-1 px-2 rounded-[var(--radius-md)] transition-colors',
+                  'flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1 px-1 rounded-[var(--radius-md)] transition-colors',
                   isActive
                     ? 'text-accent-text font-bold bg-accent-subtle'
                     : 'text-secondary font-medium hover:bg-surface-hover'
