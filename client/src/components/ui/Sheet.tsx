@@ -23,6 +23,8 @@ export const Sheet: React.FC<SheetProps> = ({
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -33,6 +35,11 @@ export const Sheet: React.FC<SheetProps> = ({
     const focusTimer = window.setTimeout(() => {
       const container = sheetRef.current;
       if (!container) return;
+      const autoFocusTarget = container.querySelector<HTMLElement>('[autofocus]');
+      if (autoFocusTarget) {
+        autoFocusTarget.focus();
+        return;
+      }
       const focusables = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
       if (focusables.length > 0) {
         focusables[0].focus();
@@ -44,7 +51,7 @@ export const Sheet: React.FC<SheetProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -77,7 +84,7 @@ export const Sheet: React.FC<SheetProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       triggerRef.current?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

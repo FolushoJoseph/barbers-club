@@ -5,7 +5,7 @@ import { Service } from '../../types';
 import { Modal } from '../common/Modal';
 import { Naira } from '../common/Naira';
 import { useDeviceSimulator } from '../common/DeviceSimulator';
-import { Alert, Button, EmptyState, Skeleton } from '../ui';
+import { Alert, Button, EmptyState, Select, Skeleton } from '../ui';
 import {
   Scissors,
   Plus,
@@ -393,20 +393,18 @@ export const ServicesManagementView: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                Category
-              </label>
-              <select
+              <Select
+                label="Category"
                 value={category}
-                onChange={e => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-medium text-primary focus:outline-none focus:border-accent-border focus:ring-2 "
-              >
-                <option value="cut">Haircut</option>
-                <option value="shave">Shaving / Carving</option>
-                <option value="dye">Dye / Color</option>
-                <option value="vip">Home / VIP</option>
-                <option value="product">Retail Product</option>
-              </select>
+                onChange={setCategory}
+                options={[
+                  { value: 'cut', label: 'Haircut' },
+                  { value: 'shave', label: 'Shaving / Carving' },
+                  { value: 'dye', label: 'Dye / Color' },
+                  { value: 'vip', label: 'Home / VIP' },
+                  { value: 'product', label: 'Retail Product' }
+                ]}
+              />
             </div>
           </div>
 

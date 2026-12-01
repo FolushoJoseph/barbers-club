@@ -6,7 +6,7 @@ import { Service, User, Transaction } from '../../types';
 import { Naira } from '../common/Naira';
 import { ReceiptModal } from '../common/ReceiptModal';
 import { useDeviceSimulator } from '../common/DeviceSimulator';
-import { Sheet, Button, Skeleton, EmptyState, Alert, useToast } from '../ui';
+import { Sheet, Button, Select, Skeleton, EmptyState, Alert, useToast } from '../ui';
 import {
   Scissors,
   CheckCircle2,
@@ -514,18 +514,14 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
             </div>
 
             {isMobile ? (
-              <select
-                aria-label="Filter by category"
-                value={selectedCategory}
-                onChange={e => setSelectedCategory(e.target.value)}
-                className="bc-input w-40 shrink-0 min-h-[44px] px-3 py-2 text-xs font-semibold bg-surface text-primary border border-border-subtle rounded-[var(--radius-md)]"
-              >
-                {categories.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <div className="w-40 shrink-0">
+                <Select
+                  aria-label="Filter by category"
+                  value={selectedCategory}
+                  onChange={setSelectedCategory}
+                  options={categories.map(c => ({ value: c.id, label: c.label }))}
+                />
+              </div>
             ) : (
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
                 {categories.map(c => {
@@ -712,21 +708,17 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
 
             {/* Serving Barber Selector */}
             {activeBarbers.length > 0 && (
-              <div className="space-y-1.5 pt-2 border-t border-border-subtle">
-                <label className="text-xs font-semibold text-primary block">
-                  Barber who performed service
-                </label>
-                <select
+              <div className="pt-2 border-t border-border-subtle">
+                <Select
+                  label="Barber who performed service"
                   value={selectedBarberId}
-                  onChange={e => setSelectedBarberId(e.target.value)}
-                  className="bc-input w-full min-h-[40px] px-3 py-1.5 text-sm bg-page text-primary border border-border-subtle rounded-[var(--radius-md)]"
-                >
-                  {activeBarbers.map(b => (
-                    <option key={b.id} value={b.id}>
-                      {b.name} ({b.roleLabel || (b.role === 'admin' ? 'Shop Owner' : 'Barber')})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedBarberId}
+                  options={activeBarbers.map(b => ({
+                    value: b.id,
+                    label: b.name,
+                    description: b.roleLabel || (b.role === 'admin' ? 'Shop Owner' : 'Barber')
+                  }))}
+                />
               </div>
             )}
 
@@ -942,21 +934,17 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
           </div>
 
           {activeBarbers.length > 0 && (
-            <div className="space-y-1.5 pt-3 border-t border-border-subtle">
-              <label className="text-xs font-semibold text-primary block">
-                Barber who performed service
-              </label>
-              <select
+            <div className="pt-3 border-t border-border-subtle">
+              <Select
+                label="Barber who performed service"
                 value={selectedBarberId}
-                onChange={e => setSelectedBarberId(e.target.value)}
-                className="bc-input w-full min-h-[44px] px-3 py-2 text-sm bg-page text-primary border border-border-subtle rounded-[var(--radius-md)]"
-              >
-                {activeBarbers.map(b => (
-                  <option key={b.id} value={b.id}>
-                    {b.name} ({b.roleLabel || (b.role === 'admin' ? 'Shop Owner' : 'Barber')})
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedBarberId}
+                options={activeBarbers.map(b => ({
+                  value: b.id,
+                  label: b.name,
+                  description: b.roleLabel || (b.role === 'admin' ? 'Shop Owner' : 'Barber')
+                }))}
+              />
             </div>
           )}
 

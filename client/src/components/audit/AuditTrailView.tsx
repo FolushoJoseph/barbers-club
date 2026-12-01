@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { AuditLog } from '../../types';
-import { Alert, EmptyState, Skeleton } from '../ui';
+import { Alert, EmptyState, Select, Skeleton } from '../ui';
 import { ShieldAlert, Search, Filter, History, Clock, UserCheck } from 'lucide-react';
 
 export const AuditTrailView: React.FC = () => {
@@ -107,24 +107,27 @@ export const AuditTrailView: React.FC = () => {
 
         <div className="flex items-center space-x-2 self-start sm:self-auto">
           <span className="font-semibold text-muted">Action:</span>
-          <select
-            value={actionFilter}
-            onChange={e => setActionFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-accent-border"
-          >
-            <option value="all">All Actions</option>
-            <option value="create">Sale Creation</option>
-            <option value="edit">Edits &amp; Updates</option>
-            <option value="void">Voids</option>
-            <option value="override">Price Overrides</option>
-            <option value="pin_reset">PIN Resets</option>
-            <option value="login_lockout">Lockouts</option>
-            <option value="account_unlock">Unlocks</option>
-            <option value="staff_create">Staff Added</option>
-            <option value="role_change">Role Changes</option>
-            <option value="staff_deactivate">Staff Deactivated</option>
-            <option value="staff_reactivate">Staff Reactivated</option>
-          </select>
+          <div className="w-48">
+            <Select
+              aria-label="Filter by action"
+              value={actionFilter}
+              onChange={setActionFilter}
+              options={[
+                { value: 'all', label: 'All Actions' },
+                { value: 'create', label: 'Sale Creation' },
+                { value: 'edit', label: 'Edits & Updates' },
+                { value: 'void', label: 'Voids' },
+                { value: 'override', label: 'Price Overrides' },
+                { value: 'pin_reset', label: 'PIN Resets' },
+                { value: 'pin_change', label: 'PIN Changes' },
+                { value: 'shop_setup', label: 'Shop Setup' },
+                { value: 'staff_create', label: 'Barber Added' },
+                { value: 'staff_deactivate', label: 'Barber Deactivated' },
+                { value: 'staff_reactivate', label: 'Barber Reactivated' },
+                { value: 'staff_delete', label: 'Barber Deleted' }
+              ]}
+            />
+          </div>
         </div>
       </div>
 

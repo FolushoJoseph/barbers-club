@@ -4,7 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { api } from '../../services/api';
 import { PinPad } from './PinPad';
 import { Alert, Button, Input } from '../ui';
-import { ArrowLeft, KeyRound, Lock } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Lock } from 'lucide-react';
 
 type LoginMode = 'trusted' | 'username' | 'forgot-pin';
 
@@ -67,6 +67,8 @@ export const ShopSetupScreen: React.FC<{ onSwitchToSignIn?: () => void }> = ({ o
   const [currency, setCurrency] = useState('₦');
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
+  const [showConfirmPin, setShowConfirmPin] = useState(false);
   const [includeStarterServices, setIncludeStarterServices] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -178,10 +180,9 @@ export const ShopSetupScreen: React.FC<{ onSwitchToSignIn?: () => void }> = ({ o
             />
             <Input
               label="Currency"
-              placeholder="₦"
-              value={currency}
-              onChange={e => setCurrency(e.target.value)}
-              maxLength={4}
+              value="₦"
+              disabled
+              readOnly
             />
           </div>
 
@@ -227,26 +228,48 @@ export const ShopSetupScreen: React.FC<{ onSwitchToSignIn?: () => void }> = ({ o
           />
 
           <div className="grid grid-cols-2 gap-2.5">
-            <Input
-              label="4-digit PIN"
-              type="password"
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="••••"
-              value={pin}
-              onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-              autoComplete="new-password"
-            />
-            <Input
-              label="Confirm PIN"
-              type="password"
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="••••"
-              value={confirmPin}
-              onChange={e => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-              autoComplete="new-password"
-            />
+            <div className="relative">
+              <Input
+                label="4-digit PIN"
+                type={showPin ? 'text' : 'password'}
+                inputMode="numeric"
+                maxLength={4}
+                placeholder="••••"
+                className="pr-10"
+                value={pin}
+                onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPin(prev => !prev)}
+                aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
+                className="absolute right-1 top-[30px] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[var(--radius-sm)] text-muted hover:text-primary hover:bg-surface-hover"
+              >
+                {showPin ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+              </button>
+            </div>
+            <div className="relative">
+              <Input
+                label="Confirm PIN"
+                type={showConfirmPin ? 'text' : 'password'}
+                inputMode="numeric"
+                maxLength={4}
+                placeholder="••••"
+                className="pr-10"
+                value={confirmPin}
+                onChange={e => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPin(prev => !prev)}
+                aria-label={showConfirmPin ? 'Hide confirm PIN' : 'Show confirm PIN'}
+                className="absolute right-1 top-[30px] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[var(--radius-sm)] text-muted hover:text-primary hover:bg-surface-hover"
+              >
+                {showConfirmPin ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
 
           <label className="flex items-start gap-2.5 p-3 rounded-[var(--radius-md)] border border-border-subtle bg-surface-muted/40 cursor-pointer">
@@ -292,6 +315,8 @@ export const LoginScreen: React.FC = () => {
   const [resetCode, setResetCode] = useState('');
   const [newResetPin, setNewResetPin] = useState('');
   const [confirmResetPin, setConfirmResetPin] = useState('');
+  const [showNewResetPin, setShowNewResetPin] = useState(false);
+  const [showConfirmResetPin, setShowConfirmResetPin] = useState(false);
 
   if (authView === 'create-shop') {
     return <ShopSetupScreen onSwitchToSignIn={() => setAuthView('signin')} />;
@@ -544,24 +569,46 @@ export const LoginScreen: React.FC = () => {
                   autoFocus
                 />
                 <div className="grid grid-cols-2 gap-2.5">
-                  <Input
-                    label="New 4-digit PIN"
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="••••"
-                    value={newResetPin}
-                    onChange={e => setNewResetPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  />
-                  <Input
-                    label="Confirm PIN"
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="••••"
-                    value={confirmResetPin}
-                    onChange={e => setConfirmResetPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  />
+                  <div className="relative">
+                    <Input
+                      label="New 4-digit PIN"
+                      type={showNewResetPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="••••"
+                      className="pr-10"
+                      value={newResetPin}
+                      onChange={e => setNewResetPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewResetPin(prev => !prev)}
+                      aria-label={showNewResetPin ? 'Hide new PIN' : 'Show new PIN'}
+                      className="absolute right-1 top-[30px] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[var(--radius-sm)] text-muted hover:text-primary hover:bg-surface-hover"
+                    >
+                      {showNewResetPin ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Input
+                      label="Confirm PIN"
+                      type={showConfirmResetPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="••••"
+                      className="pr-10"
+                      value={confirmResetPin}
+                      onChange={e => setConfirmResetPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmResetPin(prev => !prev)}
+                      aria-label={showConfirmResetPin ? 'Hide confirm PIN' : 'Show confirm PIN'}
+                      className="absolute right-1 top-[30px] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[var(--radius-sm)] text-muted hover:text-primary hover:bg-surface-hover"
+                    >
+                      {showConfirmResetPin ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                    </button>
+                  </div>
                 </div>
                 <Button type="submit" variant="primary" className="w-full" loading={submitting}>
                   Reset PIN &amp; sign in
