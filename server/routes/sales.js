@@ -207,16 +207,14 @@ router.post('/', authenticate, (req, res) => {
     });
   }
 
-  // If custom overall amount is provided by admin
+  // Allow adjusting the actual amount charged (e.g. negotiated price) before confirmation
   let finalTotal = calculatedTotal;
-  if (customAmount !== undefined && customAmount !== calculatedTotal) {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Only administrators may override overall transaction total' });
+  if (customAmount !== undefined && customAmount !== null && customAmount !== '' && Number(customAmount) !== calculatedTotal) {
+    const numericCustom = Number(customAmount);
+    if (isNaN(numericCustom) || numericCustom < 0) {
+      return res.status(400).json({ error: 'Enter a valid amount charged' });
     }
-    if (!overrideReason) {
-      return res.status(400).json({ error: 'Admin total override requires a documented reason' });
-    }
-    finalTotal = Number(customAmount);
+    finalTotal = numericCustom;
   }
 
   const now = new Date();
@@ -252,8 +250,8 @@ router.post('/', authenticate, (req, res) => {
     id: `aud-${txId}-${Date.now()}`,
     shopId: req.user.shopId,
     transactionId: txId,
-    action: overrideReason ? 'override' : 'create',
-    previousValue: null,
+    action: finalTotal !== calculatedTotal ? 'override' : 'create',
+    previousValue: finalTotal !== calculatedTotal ? { listedAmount: calculatedTotal } : null,
     newValue: {
       totalAmount: finalTotal,
       paymentMethod,
@@ -262,7 +260,7 @@ router.post('/', authenticate, (req, res) => {
     },
     changedBy: req.user.name,
     changedById: req.user.id,
-    reason: overrideReason || 'Sale recorded',
+    reason: overrideReason || (finalTotal !== calculatedTotal ? 'Negotiated / adjusted price' : 'Sale recorded'),
     timestamp: now.toISOString()
   });
 

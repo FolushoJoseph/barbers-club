@@ -99,9 +99,9 @@
   --color-text-muted: var(--primitive-slate-500);
 
   /* Brand / Primary Action */
-  --color-action-primary-bg: var(--primitive-brass-700);
-  --color-action-primary-bg-hover: var(--primitive-slate-200);
-  --color-action-primary-text: var(--primitive-slate-900);
+  --color-action-primary-bg: #334155;
+  --color-action-primary-bg-hover: #1e293b;
+  --color-action-primary-text: var(--primitive-white);
   --color-accent-text: var(--primitive-brass-400);
   --color-accent-subtle: var(--primitive-brass-subtle-light);
   --color-accent-border: var(--primitive-select-border-light);
@@ -220,9 +220,9 @@
   --color-text-secondary: var(--primitive-slate-300);
   --color-text-muted: var(--primitive-slate-400);
 
-  --color-action-primary-bg: var(--primitive-brass-500);
-  --color-action-primary-bg-hover: var(--primitive-dark-surface-hover);
-  --color-action-primary-text: var(--primitive-slate-50);
+  --color-action-primary-bg: var(--primitive-white);
+  --color-action-primary-bg-hover: var(--primitive-slate-200);
+  --color-action-primary-text: var(--primitive-slate-900);
   --color-accent-text: var(--primitive-brass-800);
   --color-accent-subtle: var(--primitive-brass-subtle-dark);
   --color-accent-border: var(--primitive-select-border-dark);
@@ -257,9 +257,9 @@
     --color-text-secondary: var(--primitive-slate-200);
     --color-text-muted: var(--primitive-slate-400);
 
-    --color-action-primary-bg: var(--primitive-brass-500);
-    --color-action-primary-bg-hover: var(--primitive-dark-surface-hover);
-    --color-action-primary-text: var(--primitive-slate-50);
+    --color-action-primary-bg: var(--primitive-white);
+    --color-action-primary-bg-hover: var(--primitive-slate-200);
+    --color-action-primary-text: var(--primitive-slate-900);
     --color-accent-text: var(--primitive-brass-800);
     --color-accent-subtle: var(--primitive-brass-subtle-dark);
     --color-accent-border: var(--primitive-select-border-dark);

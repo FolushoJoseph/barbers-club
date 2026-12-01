@@ -44,11 +44,15 @@ class ApiService {
     return this.request<{ hasShops: boolean; shopCount: number; needsSetup: boolean }>('/auth/setup-status');
   }
 
+  async checkShopUsername(username: string): Promise<{ available: boolean; suggestion: string; error?: string }> {
+    return this.request(`/auth/check-shop-username?username=${encodeURIComponent(username)}`);
+  }
+
   async setupShop(payload: {
     shopName: string;
-    shopCode?: string;
-    ownerName: string;
-    username: string;
+    username?: string;
+    ownerName?: string;
+    email: string;
     pin: string;
     confirmPin: string;
     currency?: string;
@@ -57,7 +61,7 @@ class ApiService {
     token: string;
     user: User;
     offlineVerifier?: { salt: string; hash: string };
-    shop?: { id: string; code: string; name: string; currency: string };
+    shop?: { id: string; code: string; name: string; currency: string; email?: string };
     settings: Settings;
   }> {
     return this.request('/auth/setup-shop', {
@@ -66,12 +70,11 @@ class ApiService {
     });
   }
 
-  async login(payload: { pin: string; userId?: string; username?: string; shopCode?: string }): Promise<{
+  async login(payload: { pin: string; userId?: string; username?: string }): Promise<{
     token: string;
     user: User;
-    mustChangePin?: boolean;
     offlineVerifier?: { salt: string; hash: string };
-    shop?: { id: string; code: string; name: string; currency: string };
+    shop?: { id: string; code: string; name: string; currency: string; email?: string };
   }> {
     return this.request('/auth/login', {
       method: 'POST',
@@ -79,15 +82,28 @@ class ApiService {
     });
   }
 
-  async switchUserAsAdmin(userId: string): Promise<{
+  async forgotPin(identifier: string): Promise<{ message: string; maskedEmail?: string; devCode?: string }> {
+    return this.request('/auth/forgot-pin', {
+      method: 'POST',
+      body: JSON.stringify({ identifier })
+    });
+  }
+
+  async resetPin(payload: {
+    identifier: string;
+    code: string;
+    newPin: string;
+    confirmPin: string;
+  }): Promise<{
     token: string;
     user: User;
-    mustChangePin?: boolean;
-    shop?: { id: string; code: string; name: string; currency: string };
+    offlineVerifier?: { salt: string; hash: string };
+    shop?: { id: string; code: string; name: string; currency: string; email?: string };
+    message: string;
   }> {
-    return this.request('/auth/switch-user', {
+    return this.request('/auth/reset-pin', {
       method: 'POST',
-      body: JSON.stringify({ userId })
+      body: JSON.stringify(payload)
     });
   }
 
@@ -239,21 +255,12 @@ class ApiService {
     return this.request(`/employees${qs ? `?${qs}` : ''}`);
   }
 
-  async checkUsername(username: string, excludeId?: string): Promise<{ available: boolean; error?: string; suggestion?: string }> {
-    const query = new URLSearchParams({ username });
-    if (excludeId) query.append('excludeId', excludeId);
-    return this.request(`/employees/check-username?${query.toString()}`);
-  }
-
   async addEmployee(payload: {
     name: string;
-    username: string;
-    email?: string;
-    phone?: string;
-    role: 'admin' | 'barber';
+    roleLabel: string;
     commissionType?: string;
     commissionRate?: number;
-  }): Promise<{ employee: User; temporaryPin: string; message: string }> {
+  }): Promise<{ employee: User; message: string }> {
     return this.request('/employees', {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -264,18 +271,6 @@ class ApiService {
     return this.request(`/employees/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload)
-    });
-  }
-
-  async resetEmployeePin(id: string): Promise<{ employee: User; temporaryPin: string; message: string }> {
-    return this.request(`/employees/${id}/reset-pin`, {
-      method: 'POST'
-    });
-  }
-
-  async unlockEmployee(id: string): Promise<{ employee: User; message: string }> {
-    return this.request(`/employees/${id}/unlock`, {
-      method: 'POST'
     });
   }
 

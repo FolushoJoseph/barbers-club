@@ -230,8 +230,8 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
   );
 
   const finalTotal =
-    showAdminOverride && customTotalAmount !== '' && !isNaN(Number(customTotalAmount))
-      ? Number(customTotalAmount)
+    customTotalAmount !== '' && !isNaN(Number(customTotalAmount))
+      ? Math.max(0, Number(customTotalAmount))
       : calculatedSubtotal;
 
   const totalItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -242,15 +242,9 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
       return;
     }
 
-    if (showAdminOverride) {
-      if (customTotalAmount === '' || isNaN(Number(customTotalAmount)) || Number(customTotalAmount) < 0) {
-        setErrorMessage('Enter a valid custom amount for the override');
-        return;
-      }
-      if (!overrideReason.trim()) {
-        setErrorMessage('A reason is mandatory when overriding the standard price');
-        return;
-      }
+    if (customTotalAmount !== '' && (isNaN(Number(customTotalAmount)) || Number(customTotalAmount) < 0)) {
+      setErrorMessage('Enter a valid amount charged');
+      return;
     }
 
     setErrorMessage('');
@@ -267,9 +261,9 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
     const salePayload = {
       items: itemsPayload,
       paymentMethod,
-      barberId: isAdmin ? selectedBarberId : user?.id,
-      overrideReason: showAdminOverride ? overrideReason.trim() : undefined,
-      customAmount: showAdminOverride && customTotalAmount !== '' ? Number(customTotalAmount) : undefined,
+      barberId: selectedBarberId || user?.id,
+      overrideReason: overrideReason.trim() || undefined,
+      customAmount: customTotalAmount !== '' ? Number(customTotalAmount) : undefined,
       idempotencyKey
     };
 
@@ -716,6 +710,26 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
               </div>
             )}
 
+            {/* Serving Barber Selector */}
+            {activeBarbers.length > 0 && (
+              <div className="space-y-1.5 pt-2 border-t border-border-subtle">
+                <label className="text-xs font-semibold text-primary block">
+                  Barber who performed service
+                </label>
+                <select
+                  value={selectedBarberId}
+                  onChange={e => setSelectedBarberId(e.target.value)}
+                  className="bc-input w-full min-h-[40px] px-3 py-1.5 text-sm bg-page text-primary border border-border-subtle rounded-[var(--radius-md)]"
+                >
+                  {activeBarbers.map(b => (
+                    <option key={b.id} value={b.id}>
+                      {b.name} ({b.roleLabel || (b.role === 'admin' ? 'Shop Owner' : 'Barber')})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             {/* Payment Method Selector */}
             <div className="space-y-2 pt-2 border-t border-border-subtle">
               <span className="text-sm font-medium text-primary block">
@@ -743,45 +757,42 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
               </div>
             </div>
 
-            {/* Admin Override Toggle */}
-            {isAdmin && (
-              <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06]">
-                <button
-                  type="button"
-                  onClick={() => setShowAdminOverride(!showAdminOverride)}
-                  className="text-xs font-bold text-muted hover:text-accent-text flex items-center space-x-1"
-                >
-                  <ShieldAlert size={13} />
-                  <span>{showAdminOverride ? 'Close Custom Override' : 'Custom Price Override'}</span>
-                </button>
-
-                {showAdminOverride && (
-                  <div className="mt-2.5 p-3 bg-accent-subtle border border-accent-border rounded-[var(--radius-lg)] space-y-2 text-xs">
-                    <div>
-                      <label className="text-xs font-bold text-accent-text block">
-                        Custom Amount (₦)
-                      </label>
-                      <input
-                        type="number"
-                        placeholder={String(calculatedSubtotal)}
-                        value={customTotalAmount}
-                        onChange={e => setCustomTotalAmount(e.target.value)}
-                        className="w-full mt-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-accent-border rounded-xl"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold text-accent-text block">
-                        Override Reason (Mandatory)
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. VIP discount"
-                        value={overrideReason}
-                        onChange={e => setOverrideReason(e.target.value)}
-                        className="w-full mt-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-accent-border rounded-xl"
-                      />
-                    </div>
-                  </div>
+            {/* Adjustable Amount Charged (for negotiated prices) */}
+            {cart.length > 0 && (
+              <div className="pt-2 border-t border-border-subtle space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-primary">
+                    Amount charged (₦)
+                  </label>
+                  {customTotalAmount !== '' && Number(customTotalAmount) !== calculatedSubtotal && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomTotalAmount('');
+                        setOverrideReason('');
+                      }}
+                      className="text-xs font-semibold text-accent-text hover:underline"
+                    >
+                      Reset to listed (₦{calculatedSubtotal.toLocaleString('en-US')})
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder={String(calculatedSubtotal)}
+                  value={customTotalAmount}
+                  onChange={e => setCustomTotalAmount(e.target.value)}
+                  className="bc-input w-full min-h-[40px] px-3 py-1.5 text-sm bg-page text-primary border border-border-subtle rounded-[var(--radius-md)]"
+                />
+                {customTotalAmount !== '' && Number(customTotalAmount) !== calculatedSubtotal && (
+                  <input
+                    type="text"
+                    placeholder="Note (optional, e.g. customer discount)"
+                    value={overrideReason}
+                    onChange={e => setOverrideReason(e.target.value)}
+                    className="bc-input w-full min-h-[38px] px-3 py-1.5 text-xs bg-page text-primary border border-border-subtle rounded-[var(--radius-md)]"
+                  />
                 )}
               </div>
             )}
@@ -901,6 +912,53 @@ export const NewSaleView: React.FC<NewSaleViewProps> = ({ demoTrigger, shopLabel
               </div>
             ))}
           </div>
+
+          <div className="space-y-2 pt-3 border-t border-border-subtle">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-primary">
+                Amount charged (₦)
+              </label>
+              {customTotalAmount !== '' && Number(customTotalAmount) !== calculatedSubtotal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomTotalAmount('');
+                    setOverrideReason('');
+                  }}
+                  className="text-xs font-semibold text-accent-text hover:underline"
+                >
+                  Reset (₦{calculatedSubtotal.toLocaleString('en-US')})
+                </button>
+              )}
+            </div>
+            <input
+              type="number"
+              min="0"
+              placeholder={String(calculatedSubtotal)}
+              value={customTotalAmount}
+              onChange={e => setCustomTotalAmount(e.target.value)}
+              className="bc-input w-full min-h-[44px] px-3 py-2 text-sm bg-page text-primary border border-border-subtle rounded-[var(--radius-md)]"
+            />
+          </div>
+
+          {activeBarbers.length > 0 && (
+            <div className="space-y-1.5 pt-3 border-t border-border-subtle">
+              <label className="text-xs font-semibold text-primary block">
+                Barber who performed service
+              </label>
+              <select
+                value={selectedBarberId}
+                onChange={e => setSelectedBarberId(e.target.value)}
+                className="bc-input w-full min-h-[44px] px-3 py-2 text-sm bg-page text-primary border border-border-subtle rounded-[var(--radius-md)]"
+              >
+                {activeBarbers.map(b => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} ({b.roleLabel || (b.role === 'admin' ? 'Shop Owner' : 'Barber')})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="space-y-2 pt-3 border-t border-border-subtle">
             <span className="text-sm font-medium text-primary block">Payment method</span>

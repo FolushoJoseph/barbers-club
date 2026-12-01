@@ -22,34 +22,18 @@ import {
   ChevronDown,
   Plus,
   Edit2,
-  KeyRound,
-  Unlock,
-  Copy,
-  Check,
   FileSpreadsheet,
   UserX,
   UserCheck,
   Trash2
 } from 'lucide-react';
 
-function suggestUsernameLocal(name: string): string {
-  return (
-    name
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, '')
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .join('.') || ''
-  );
-}
-
 interface BarberPerformanceViewProps {
   mode?: 'shop' | 'earnings';
 }
 
 export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mode = 'earnings' }) => {
-  const { user: currentUser, isAdmin, shopCode } = useAuth();
+  const { user: currentUser, isAdmin } = useAuth();
   const { isMobile } = useDeviceSimulator();
   const { startDate, endDate } = useDateRange();
   const { showToast } = useToast();
@@ -62,30 +46,14 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
   const [showSimulator, setShowSimulator] = useState(false);
   const [simulationRate, setSimulationRate] = useState<number>(40);
 
-  // Add / Edit Staff Dialog
+  // Add / Edit Barber Dialog (Name + Role + Commission only)
   const [showAddModal, setShowAddModal] = useState(false);
   const [editEmployee, setEditEmployee] = useState<User | null>(null);
   const [name, setName] = useState('');
-  const [username, setUsername] = useState('');
-  const [usernameManuallyEdited, setUsernameManuallyEdited] = useState(false);
-  const [usernameStatus, setUsernameStatus] = useState<{
-    checking: boolean;
-    available?: boolean;
-    message?: string;
-  }>({ checking: false });
-  const [role, setRole] = useState<'admin' | 'barber'>('barber');
+  const [roleLabel, setRoleLabel] = useState('Barber');
   const [commissionRate, setCommissionRate] = useState<number>(40);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  // One-time Temporary PIN Dialog
-  const [tempPinModal, setTempPinModal] = useState<{
-    name: string;
-    username: string;
-    pin: string;
-    isReset?: boolean;
-  } | null>(null);
-  const [copiedPin, setCopiedPin] = useState(false);
 
   // Delete deactivated staff confirmation
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
@@ -108,51 +76,10 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
     fetchEmployees();
   }, [startDate, endDate]);
 
-  // Inline username availability check
-  useEffect(() => {
-    if (!showAddModal && !editEmployee) return;
-    const clean = username.trim().toLowerCase();
-    if (!clean) {
-      setUsernameStatus({ checking: false });
-      return;
-    }
-    if (editEmployee && editEmployee.username?.toLowerCase() === clean) {
-      setUsernameStatus({ checking: false, available: true, message: 'Current username' });
-      return;
-    }
-
-    setUsernameStatus({ checking: true });
-    const timer = window.setTimeout(() => {
-      api.checkUsername(clean, editEmployee?.id)
-        .then(res => {
-          setUsernameStatus({
-            checking: false,
-            available: res.available,
-            message: res.available
-              ? 'Username available'
-              : res.error || 'Username already taken'
-          });
-        })
-        .catch(() => setUsernameStatus({ checking: false }));
-    }, 250);
-
-    return () => window.clearTimeout(timer);
-  }, [username, showAddModal, editEmployee]);
-
-  const handleNameChange = (nextName: string) => {
-    setName(nextName);
-    if (!editEmployee && !usernameManuallyEdited) {
-      setUsername(suggestUsernameLocal(nextName));
-    }
-  };
-
   const handleOpenAdd = () => {
     setEditEmployee(null);
     setName('');
-    setUsername('');
-    setUsernameManuallyEdited(false);
-    setUsernameStatus({ checking: false });
-    setRole('barber');
+    setRoleLabel('Barber');
     setCommissionRate(40);
     setFormError('');
     setShowAddModal(true);
@@ -161,10 +88,7 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
   const handleOpenEdit = (emp: User) => {
     setEditEmployee(emp);
     setName(emp.name);
-    setUsername(emp.username || '');
-    setUsernameManuallyEdited(true);
-    setUsernameStatus({ checking: false, available: true });
-    setRole(emp.role);
+    setRoleLabel(emp.roleLabel || 'Barber');
     setCommissionRate(emp.commissionRate ?? 40);
     setFormError('');
   };
@@ -172,15 +96,7 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
   const handleSaveEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setFormError('Name is required');
-      return;
-    }
-    if (!username.trim()) {
-      setFormError('Username is required');
-      return;
-    }
-    if (usernameStatus.available === false) {
-      setFormError(usernameStatus.message || 'Choose an available username');
+      setFormError('Barber name is required');
       return;
     }
 
@@ -190,61 +106,27 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
       if (editEmployee) {
         await api.updateEmployee(editEmployee.id, {
           name: name.trim(),
-          username: username.trim().toLowerCase(),
-          role,
+          roleLabel,
           commissionRate,
           commissionType: 'percentage'
         });
         setEditEmployee(null);
         showToast({ message: `${name.trim()} updated`, variant: 'success' });
       } else {
-        const res = await api.addEmployee({
+        await api.addEmployee({
           name: name.trim(),
-          username: username.trim().toLowerCase(),
-          role,
+          roleLabel,
           commissionRate,
           commissionType: 'percentage'
         });
         setShowAddModal(false);
-        setCopiedPin(false);
-        setTempPinModal({
-          name: res.employee.name,
-          username: res.employee.username,
-          pin: res.temporaryPin,
-          isReset: false
-        });
+        showToast({ message: `${name.trim()} added`, variant: 'success' });
       }
       fetchEmployees();
     } catch (err: any) {
-      setFormError(err.message || 'Could not save staff member');
+      setFormError(err.message || 'Could not save barber');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleResetPin = async (emp: User) => {
-    try {
-      const res = await api.resetEmployeePin(emp.id);
-      setCopiedPin(false);
-      setTempPinModal({
-        name: res.employee.name,
-        username: res.employee.username,
-        pin: res.temporaryPin,
-        isReset: true
-      });
-      fetchEmployees();
-    } catch (err: any) {
-      showToast({ message: err.message || 'Could not reset PIN', variant: 'info' });
-    }
-  };
-
-  const handleUnlock = async (emp: User) => {
-    try {
-      await api.unlockEmployee(emp.id);
-      showToast({ message: `${emp.name} unlocked`, variant: 'success' });
-      fetchEmployees();
-    } catch (err: any) {
-      showToast({ message: err.message || 'Could not unlock account', variant: 'info' });
     }
   };
 
@@ -275,16 +157,6 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
     } finally {
       setDeleting(false);
     }
-  };
-
-  const handleCopyPin = () => {
-    if (!tempPinModal) return;
-    const text = shopCode
-      ? `Shop Code: ${shopCode}\nUsername: ${tempPinModal.username}\nTemporary PIN: ${tempPinModal.pin}`
-      : `Username: ${tempPinModal.username}\nTemporary PIN: ${tempPinModal.pin}`;
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopiedPin(true);
-    }).catch(() => {});
   };
 
   const getStatusChip = (status: User['status']) => {
@@ -438,23 +310,13 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
                     <Button variant="secondary" onClick={() => handleOpenEdit(emp)}>
                       Edit
                     </Button>
-                    {emp.status !== 'inactive' && (
-                      <Button variant="secondary" onClick={() => handleResetPin(emp)}>
-                        Reset PIN
-                      </Button>
-                    )}
-                    {emp.status === 'locked' && (
-                      <Button variant="primary" onClick={() => handleUnlock(emp)}>
-                        Unlock
-                      </Button>
-                    )}
                     <Button
                       variant={emp.status === 'inactive' ? 'secondary' : 'danger'}
                       onClick={() => handleToggleStatus(emp)}
                     >
                       {emp.status === 'inactive' ? 'Reactivate' : 'Deactivate'}
                     </Button>
-                    {emp.status === 'inactive' && emp.id !== currentUser?.id && (
+                    {emp.status === 'inactive' && (
                       <Button
                         variant="danger"
                         leftIcon={<Trash2 size={15} />}
@@ -527,33 +389,11 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
                                 variant="ghost"
                                 size="icon"
                                 aria-label={`Edit ${emp.name}`}
-                                title="Edit staff"
+                                title="Edit barber"
                                 onClick={() => handleOpenEdit(emp)}
                               >
                                 <Edit2 size={15} aria-hidden="true" />
                               </Button>
-                              {emp.status !== 'inactive' && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  aria-label={`Reset PIN for ${emp.name}`}
-                                  title="Reset PIN"
-                                  onClick={() => handleResetPin(emp)}
-                                >
-                                  <KeyRound size={15} aria-hidden="true" />
-                                </Button>
-                              )}
-                              {emp.status === 'locked' && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  aria-label={`Unlock ${emp.name}`}
-                                  title="Unlock account"
-                                  onClick={() => handleUnlock(emp)}
-                                >
-                                  <Unlock size={15} className="text-accent-text" aria-hidden="true" />
-                                </Button>
-                              )}
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -634,18 +474,18 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
         )}
       </div>
 
-      {/* Short Add / Edit Staff Dialog */}
+      {/* Add / Edit Barber Dialog */}
       <Dialog
         isOpen={showAddModal || Boolean(editEmployee)}
         onClose={() => {
           setShowAddModal(false);
           setEditEmployee(null);
         }}
-        title={editEmployee ? `Edit ${editEmployee.name}` : 'Add Staff Member'}
+        title={editEmployee ? `Edit ${editEmployee.name}` : 'Add Barber'}
         subtitle={
           editEmployee
-            ? 'Update staff details, role, and commission rate'
-            : 'A one-time 4-digit temporary PIN will be generated automatically'
+            ? 'Update barber name, role, and commission rate'
+            : 'Add a barber so they can be selected when recording sales'
         }
       >
         <form onSubmit={handleSaveEmployee} className="space-y-4">
@@ -656,50 +496,20 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
             placeholder="e.g. John Ade"
             required
             value={name}
-            onChange={e => handleNameChange(e.target.value)}
+            onChange={e => setName(e.target.value)}
             autoFocus
           />
-
-          <div className="space-y-1">
-            <Input
-              label="Username"
-              placeholder="e.g. john.ade"
-              required
-              autoCapitalize="none"
-              autoCorrect="off"
-              value={username}
-              onChange={e => {
-                setUsernameManuallyEdited(true);
-                setUsername(e.target.value.toLowerCase().replace(/\s+/g, '.'));
-              }}
-            />
-            {username.trim() && (
-              <p
-                className={`text-xs font-medium ${
-                  usernameStatus.checking
-                    ? 'text-muted'
-                    : usernameStatus.available
-                    ? 'text-success-text'
-                    : 'text-danger-text'
-                }`}
-              >
-                {usernameStatus.checking
-                  ? 'Checking availability...'
-                  : usernameStatus.available
-                  ? `✓ ${usernameStatus.message || 'Username available'}`
-                  : usernameStatus.message}
-              </p>
-            )}
-          </div>
 
           <div className="grid grid-cols-2 gap-3">
             <Select
               label="Role"
-              value={role}
-              onChange={v => setRole(v as 'admin' | 'barber')}
+              value={roleLabel}
+              onChange={setRoleLabel}
               options={[
-                { value: 'barber', label: 'Barber' },
-                { value: 'admin', label: 'Owner' }
+                { value: 'Barber', label: 'Barber' },
+                { value: 'Senior Barber', label: 'Senior Barber' },
+                { value: 'Junior Barber', label: 'Junior Barber' },
+                { value: 'Stylist', label: 'Stylist' }
               ]}
             />
             <Input
@@ -723,49 +533,10 @@ export const BarberPerformanceView: React.FC<BarberPerformanceViewProps> = ({ mo
               Cancel
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
-              {editEmployee ? 'Save Changes' : 'Create & Generate PIN'}
+              {editEmployee ? 'Save Changes' : 'Add Barber'}
             </Button>
           </div>
         </form>
-      </Dialog>
-
-      {/* One-time Temporary PIN Dialog */}
-      <Dialog
-        isOpen={Boolean(tempPinModal)}
-        onClose={() => setTempPinModal(null)}
-        title={tempPinModal?.isReset ? 'Temporary PIN generated' : 'Staff account created'}
-        subtitle="Share this temporary PIN once. It cannot be viewed again."
-      >
-        {tempPinModal && (
-          <div className="space-y-4">
-            <div className="p-4 rounded-[var(--radius-lg)] bg-page border border-border-subtle space-y-2 text-center">
-              <p className="text-xs text-muted">
-                {tempPinModal.name} (@{tempPinModal.username})
-                {shopCode ? ` · Shop: ${shopCode}` : ''}
-              </p>
-              <p className="text-3xl font-mono font-bold tracking-[0.25em] text-primary">
-                {tempPinModal.pin}
-              </p>
-              <p className="text-xs text-secondary">
-                Account status: <strong>Invited</strong> — they will set a personal 4-digit PIN on first login.
-              </p>
-            </div>
-
-            <div className="flex justify-between gap-2">
-              <Button
-                variant="secondary"
-                leftIcon={copiedPin ? <Check size={16} /> : <Copy size={16} />}
-                onClick={handleCopyPin}
-                className="flex-1"
-              >
-                {copiedPin ? 'Copied' : 'Copy Login Details'}
-              </Button>
-              <Button variant="primary" onClick={() => setTempPinModal(null)} className="flex-1">
-                Done
-              </Button>
-            </div>
-          </div>
-        )}
       </Dialog>
 
       {/* Delete Deactivated Staff Confirmation */}

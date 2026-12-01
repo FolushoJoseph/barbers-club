@@ -71,16 +71,21 @@ interface AuthContextType {
   setIdleTimeoutMinutes: (mins: number) => void;
   setupShop: (payload: {
     shopName: string;
-    shopCode?: string;
-    ownerName: string;
-    username: string;
+    username?: string;
+    ownerName?: string;
+    email: string;
     pin: string;
     confirmPin: string;
     currency?: string;
     includeStarterServices?: boolean;
   }) => Promise<void>;
-  login: (payload: { pin: string; userId?: string; username?: string; shopCode?: string }) => Promise<void>;
-  switchUser: (userId: string, pin?: string) => Promise<void>;
+  login: (payload: { pin: string; userId?: string; username?: string }) => Promise<void>;
+  resetPinWithCode: (payload: {
+    identifier: string;
+    code: string;
+    newPin: string;
+    confirmPin: string;
+  }) => Promise<void>;
   setupPermanentPin: (newPin: string, confirmPin: string) => Promise<void>;
   changePin: (newPin: string, confirmPin: string, currentPin?: string) => Promise<void>;
   unlockWithPin: (pin: string) => Promise<void>;
@@ -193,9 +198,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setupShop = async (payload: {
     shopName: string;
-    shopCode?: string;
-    ownerName: string;
-    username: string;
+    username?: string;
+    ownerName?: string;
+    email: string;
     pin: string;
     confirmPin: string;
     currency?: string;
@@ -208,8 +213,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     persistSessionUser(res.user, res.token, res.offlineVerifier, res.shop);
   };
 
-  const login = async (payload: { pin: string; userId?: string; username?: string; shopCode?: string }) => {
-    // Support offline login for known users on a known device
+  const login = async (payload: { pin: string; userId?: string; username?: string }) => {
     if (!navigator.onLine) {
       const targetId = payload.userId || (trustedUser?.username === payload.username?.trim().toLowerCase() ? trustedUser?.id : undefined);
       if (!targetId) {
@@ -221,7 +225,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error('Offline sign-in is not available for this account yet.');
       }
       if (entry.locked) {
-        throw new Error('Too many failed attempts. Ask the owner to unlock.');
+        throw new Error('Too many failed attempts. Use Forgot PIN to reset access.');
       }
       const candidateHash = await sha256Hex(`${entry.salt}:${payload.pin}`);
       const allowAnyOfflinePin = import.meta.env.DEV && /^\d{4}$/.test(payload.pin);
@@ -230,10 +234,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (entry.failedAttempts >= MAX_LOCAL_ATTEMPTS) {
           entry.locked = true;
           writeOfflineVerifiers(verifiers);
-          throw new Error('Too many failed attempts. Ask the owner to unlock.');
+          throw new Error('Too many failed attempts. Use Forgot PIN to reset access.');
         }
         writeOfflineVerifiers(verifiers);
-        throw new Error('Wrong username or PIN');
+        throw new Error('Wrong shop username or PIN');
       }
       entry.failedAttempts = 0;
       writeOfflineVerifiers(verifiers);
@@ -241,6 +245,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (snapRaw) {
         const snap: User = JSON.parse(snapRaw);
         if (snap.id === targetId) {
+          sessionStorage.setItem(SESSION_PIN_KEY, payload.pin);
+          setSessionPin(payload.pin);
           setUser(snap);
           setIsLocked(false);
           return;
@@ -255,18 +261,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     persistSessionUser(res.user, res.token, res.offlineVerifier, res.shop);
   };
 
-  const switchUser = async (userId: string, pin?: string) => {
-    if (user?.role === 'admin' && !pin) {
-      const res = await api.switchUserAsAdmin(userId);
-      sessionStorage.removeItem(SESSION_PIN_KEY);
-      setSessionPin('');
-      persistSessionUser(res.user, res.token, undefined, res.shop);
-      return;
-    }
-    if (!pin) {
-      throw new Error('PIN is required to switch user');
-    }
-    await login({ userId, pin });
+  const resetPinWithCode = async (payload: {
+    identifier: string;
+    code: string;
+    newPin: string;
+    confirmPin: string;
+  }) => {
+    const res = await api.resetPin(payload);
+    sessionStorage.setItem(SESSION_PIN_KEY, payload.newPin);
+    setSessionPin(payload.newPin);
+    persistSessionUser(res.user, res.token, res.offlineVerifier, res.shop);
   };
 
   const setupPermanentPin = async (newPin: string, confirmPin: string) => {
@@ -350,7 +354,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIdleTimeoutMinutes,
         setupShop,
         login,
-        switchUser,
+        resetPinWithCode,
         setupPermanentPin,
         changePin,
         unlockWithPin,

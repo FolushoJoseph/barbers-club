@@ -87,64 +87,49 @@ router.get('/check-username', authenticate, requireAdmin, (req, res) => {
   });
 });
 
-// Add employee (Admin only) — generates one-time 6-digit temp PIN, status = 'invited'
+// Add barber / staff member (Name + Role only — no separate login or PIN)
 router.post('/', authenticate, requireAdmin, (req, res) => {
   const {
     name,
-    username,
-    email,
+    roleLabel,
+    role,
     phone = '',
-    role = 'barber',
     commissionType = 'percentage',
     commissionRate = 40
   } = req.body || {};
 
   if (!name || name.trim().length === 0) {
-    return res.status(400).json({ error: 'Staff name is required' });
+    return res.status(400).json({ error: 'Barber name is required' });
   }
+
+  const cleanRoleLabel = (typeof roleLabel === 'string' && roleLabel.trim())
+    ? roleLabel.trim()
+    : (typeof role === 'string' && role.trim() && role !== 'admin' && role !== 'barber')
+    ? role.trim()
+    : 'Barber';
 
   const shopUsers = db.data.users.filter(u => u.shopId === req.user.shopId);
-  const cleanUsername = (username || suggestUsername(name, shopUsers))
-    .trim()
-    .toLowerCase();
-
-  if (!/^[a-z0-9._-]{2,32}$/.test(cleanUsername)) {
-    return res.status(400).json({ error: 'Username must be 2–32 lowercase characters (letters, numbers, ., _, -)' });
-  }
-
-  const duplicate = shopUsers.find(
-    u => u.username && u.username.toLowerCase() === cleanUsername
-  );
-  if (duplicate) {
-    return res.status(409).json({ error: 'Username already taken' });
-  }
-
   const existingCount = shopUsers.length;
-  const validRole = ['admin', 'barber'].includes(role) ? role : 'barber';
-  const newId = `usr-${validRole === 'admin' ? 'owner' : 'barber'}-${String(existingCount + 1).padStart(2, '0')}-${Date.now().toString(36).slice(-3)}`;
+  const newId = `usr-barber-${String(existingCount + 1).padStart(2, '0')}-${Date.now().toString(36).slice(-3)}`;
   const now = new Date().toISOString();
-  const temporaryPin = generateTempPin();
-  const shopServiceIds = db.data.services
-    .filter(s => s.shopId === req.user.shopId && s.status === 'active')
-    .slice(0, 5)
-    .map(s => s.id);
 
   const newEmployee = {
     id: newId,
     shopId: req.user.shopId,
     name: name.trim(),
-    username: cleanUsername,
-    email: email ? email.trim() : `${cleanUsername}@barbersclub.com`,
-    pinHash: hashPin(temporaryPin),
-    role: validRole,
-    status: 'invited',
-    mustChangePin: true,
+    username: '',
+    email: '',
+    pinHash: '',
+    role: 'barber',
+    roleLabel: cleanRoleLabel,
+    status: 'active',
+    mustChangePin: false,
     failedPinAttempts: 0,
     lockedAt: null,
     tokenVersion: 1,
-    favoriteServiceIds: shopServiceIds,
+    favoriteServiceIds: [],
     lastPaymentMethod: 'cash',
-    phone: phone.trim(),
+    phone: String(phone || '').trim(),
     commissionType: ['percentage', 'fixed'].includes(commissionType) ? commissionType : 'percentage',
     commissionRate: Number(commissionRate) || 0,
     createdAt: now
@@ -156,77 +141,43 @@ router.post('/', authenticate, requireAdmin, (req, res) => {
     transactionId: newEmployee.id,
     action: 'staff_create',
     previousValue: null,
-    newValue: { name: newEmployee.name, username: newEmployee.username, role: newEmployee.role, status: 'invited' },
+    newValue: { name: newEmployee.name, roleLabel: newEmployee.roleLabel, status: 'active' },
     changedBy: req.user.name,
     changedById: req.user.id,
-    reason: `Created ${newEmployee.role} account for ${newEmployee.name}`
+    reason: `Added ${newEmployee.roleLabel}: ${newEmployee.name}`
   });
   db.save();
 
   res.status(201).json({
     employee: sanitizeUser(newEmployee),
-    temporaryPin,
-    message: 'Staff account created. Share the temporary PIN once.'
+    message: `${newEmployee.name} added`
   });
 });
 
-// Edit employee (Admin only) — never accepts/returns plaintext PIN
+// Edit barber (Name, Role, Commission)
 router.put('/:id', authenticate, requireAdmin, (req, res) => {
   const user = db.data.users.find(u => u.id === req.params.id && u.shopId === req.user.shopId);
   if (!user) {
-    return res.status(404).json({ error: 'Employee not found' });
+    return res.status(404).json({ error: 'Barber not found' });
   }
 
-  const { name, username, email, phone, role, commissionType, commissionRate } = req.body || {};
+  const { name, roleLabel, role, phone, commissionType, commissionRate } = req.body || {};
 
-  if (username !== undefined) {
-    const cleanUsername = String(username).trim().toLowerCase();
-    if (!/^[a-z0-9._-]{2,32}$/.test(cleanUsername)) {
-      return res.status(400).json({ error: 'Invalid username format' });
-    }
-    const duplicate = db.data.users.find(
-      u => u.shopId === req.user.shopId && u.id !== user.id && u.username && u.username.toLowerCase() === cleanUsername
-    );
-    if (duplicate) {
-      return res.status(409).json({ error: 'Username already taken' });
-    }
-    user.username = cleanUsername;
-  }
-
-  const prevRole = user.role;
   if (name !== undefined && name.trim()) user.name = name.trim();
-  if (email !== undefined) user.email = email.trim();
-  if (phone !== undefined) user.phone = phone.trim();
-  if (role !== undefined && ['admin', 'barber'].includes(role)) {
-    if (prevRole === 'admin' && role === 'barber') {
-      const activeAdmins = db.data.users.filter(u => u.shopId === req.user.shopId && u.role === 'admin' && u.status === 'active');
-      if (activeAdmins.length <= 1 && user.status === 'active') {
-        return res.status(400).json({ error: 'Cannot demote the sole active owner' });
-      }
-    }
-    user.role = role;
+  if (roleLabel !== undefined && String(roleLabel).trim()) {
+    user.roleLabel = String(roleLabel).trim();
+  } else if (role !== undefined && String(role).trim() && role !== 'admin' && role !== 'barber') {
+    user.roleLabel = String(role).trim();
   }
+  if (phone !== undefined) user.phone = String(phone).trim();
   if (commissionType !== undefined && ['percentage', 'fixed'].includes(commissionType)) {
     user.commissionType = commissionType;
   }
   if (commissionRate !== undefined) user.commissionRate = Number(commissionRate);
 
-  if (prevRole !== user.role) {
-    logAuditEvent(db, {
-      shopId: req.user.shopId,
-      transactionId: user.id,
-      action: 'role_change',
-      previousValue: { role: prevRole },
-      newValue: { role: user.role },
-      changedBy: req.user.name,
-      changedById: req.user.id,
-      reason: `Changed ${user.name}'s role from ${prevRole} to ${user.role}`
-    });
-  }
-
   db.save();
 
-  res.json({ employee: sanitizeUser(user), message: 'Staff details updated' });
+  res.json({ employee: sanitizeUser(user), message: 'Barber details updated' });
 });
 
 // Reset PIN (Admin only) — generates one-time temp PIN, forces setup on next login, invalidates sessions

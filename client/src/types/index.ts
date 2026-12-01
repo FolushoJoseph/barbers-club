@@ -10,6 +10,7 @@ export interface User {
   username: string;
   email?: string;
   role: UserRole;
+  roleLabel?: string;
   status: UserStatus;
   phone?: string;
   commissionType?: CommissionType;

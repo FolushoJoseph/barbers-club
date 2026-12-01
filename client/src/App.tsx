@@ -6,7 +6,6 @@ import { DateRangeProvider } from './context/DateRangeContext';
 import { Navigation } from './components/common/Navigation';
 import { NavArea, canAccessArea } from './config/navigation';
 import { WindowChrome } from './components/common/WindowChrome';
-import { QuickUserSwitchModal } from './components/common/QuickUserSwitchModal';
 import { ReceiptModal } from './components/common/ReceiptModal';
 import { LoginScreen, FirstLoginPinSetupScreen, IdleLockScreen } from './components/auth/AuthScreens';
 import { NewSaleView } from './components/pos/NewSaleView';
@@ -33,7 +32,6 @@ const MainApp: React.FC = () => {
   const { isMobile, isWide } = useDeviceSimulator();
   const { activeToast, dismissToast } = useToast();
   const [currentArea, setCurrentArea] = useState<NavArea>('sell');
-  const [showUserSwitch, setShowUserSwitch] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
   const [inspectedTx, setInspectedTx] = useState<Transaction | null>(null);
   const [receiptTx, setReceiptTx] = useState<Transaction | null>(null);
@@ -164,7 +162,7 @@ const MainApp: React.FC = () => {
         <WindowChrome
           onPlayDemo={handlePlayDemo}
           isDemoRunning={isDemoRunning}
-          onOpenUserSwitch={() => setShowUserSwitch(true)}
+          onOpenUserSwitch={() => {}}
           shopLabel={shopLabel}
         />
       )}
@@ -174,7 +172,7 @@ const MainApp: React.FC = () => {
         <Navigation
           currentArea={currentArea}
           onSelectArea={setCurrentArea}
-          onOpenUserSwitch={() => setShowUserSwitch(true)}
+          onOpenUserSwitch={() => {}}
           shopLabel={shopLabel}
         />
 
@@ -241,10 +239,9 @@ const MainApp: React.FC = () => {
       </div>
 
       {/* Quick User Switcher Modal */}
-      <QuickUserSwitchModal
-        isOpen={showUserSwitch}
-        onClose={() => setShowUserSwitch(false)}
-      />
+      {isLocked && (
+        <IdleLockScreen />
+      )}
 
       {/* Keyboard Shortcuts Help Dialog */}
       <Dialog
@@ -352,7 +349,7 @@ const MainApp: React.FC = () => {
       />
 
       {isLocked && (
-        <IdleLockScreen onOpenSwitchUser={() => setShowUserSwitch(true)} />
+        <IdleLockScreen />
       )}
     </div>
   );

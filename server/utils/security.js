@@ -87,6 +87,7 @@ export function sanitizeUser(user) {
     username: user.username,
     email: user.email,
     role: user.role,
+    roleLabel: user.roleLabel || (user.role === 'admin' ? 'Shop Owner' : 'Barber'),
     status: user.status,
     phone: user.phone || '',
     commissionType: user.commissionType || 'percentage',

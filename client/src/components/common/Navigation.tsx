@@ -16,7 +16,6 @@ import {
   Store,
   Moon,
   Sun,
-  UserCheck,
   User as UserIcon,
   RefreshCw,
   ChevronDown
@@ -205,20 +204,6 @@ export const Navigation: React.FC<NavigationProps> = ({
                   <UserIcon size={18} aria-hidden="true" />
                   <span>User Profile</span>
                 </button>
-                {isAdmin && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setShowProfileMenu(false);
-                      onOpenUserSwitch();
-                    }}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
-                  >
-                    <UserCheck size={18} aria-hidden="true" />
-                    <span>Switch User</span>
-                  </button>
-                )}
               </div>
             )}
           </div>
@@ -301,20 +286,6 @@ export const Navigation: React.FC<NavigationProps> = ({
                   <UserIcon size={18} aria-hidden="true" />
                   <span>User Profile</span>
                 </button>
-                {isAdmin && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setShowProfileMenu(false);
-                      onOpenUserSwitch();
-                    }}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
-                  >
-                    <UserCheck size={18} aria-hidden="true" />
-                    <span>Switch User</span>
-                  </button>
-                )}
               </div>
             )}
           </div>
@@ -376,20 +347,6 @@ export const Navigation: React.FC<NavigationProps> = ({
                   <UserIcon size={18} aria-hidden="true" />
                   <span>User Profile</span>
                 </button>
-                {isAdmin && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setShowProfileMenu(false);
-                      onOpenUserSwitch();
-                    }}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium text-primary hover:bg-surface-hover text-left"
-                  >
-                    <UserCheck size={18} aria-hidden="true" />
-                    <span>Switch User</span>
-                  </button>
-                )}
               </div>
             )}
           </div>
